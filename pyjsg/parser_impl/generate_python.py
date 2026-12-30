@@ -1,7 +1,10 @@
 import importlib.abc
 import importlib.util
 import os
+import sys
 from argparse import ArgumentParser
+from contextlib import ExitStack
+from tempfile import TemporaryDirectory
 
 try:
     from antlr4 import CommonTokenStream
@@ -29,23 +32,35 @@ class ParseErrorListener(ErrorListener):
         self.n_errors += 1
 
 
-def do_parse(infilename: str, outfilename: str, verbose: bool, header: bool) -> bool:
+def _write_stdout(python: str) -> None:
+    # Redirected Python source needs UTF-8 even on a non-UTF-8 console.
+    binary_stdout = getattr(sys.stdout, "buffer", None)
+    if binary_stdout is None:
+        sys.stdout.write(python)
+    else:
+        binary_stdout.write(python.encode("utf-8"))
+
+
+def do_parse(infilename: str, outfilename: str | None, verbose: bool, header: bool) -> bool:
     """
-    Parse the jsg in infilename and save the results in outfilename
+    Parse the JSG file and write the generated Python.
     :param infilename: file containing jsg
-    :param outfilename: target python file
+    :param outfilename: target Python file, or None for stdout
     :param verbose: verbose output flag
     :param header: output header flag
     :return: true if success
     """
     python = parse(FileStream(infilename, encoding="utf-8"), infilename, emit_header=header, url=infilename)
-    if python is not None:
+    if python is None:
+        return False
+    if outfilename is None:
+        _write_stdout(python)
+    else:
         with open(outfilename, 'w', encoding='utf-8') as outfile:
             outfile.write(python)
         if verbose:
             print("Output written to {}".format(outfilename))
-        return True
-    return False
+    return True
 
 
 def parse(input_: str | FileStream, source: str, emit_header: bool=True, url: str | None = None) -> str | None:
@@ -87,7 +102,7 @@ def parse(input_: str | FileStream, source: str, emit_header: bool=True, url: st
             if literal in parser.undefined_tokens():
                 raise JSGUnsupported(f"the constant {literal}")
         for tkn in parser.undefined_tokens():
-            print("Undefined token: " + tkn)
+            print("Undefined token: " + tkn, file=sys.stderr)
         return None
 
     python = parser.as_python(source, emit_header=emit_header)
@@ -102,7 +117,7 @@ def genargs() -> ArgumentParser:
     """
     parser = ArgumentParser()
     parser.add_argument("infile", help="Input JSG specification")
-    parser.add_argument("-o", "--outfile", help="Output python file (Default: {infile}.py)")
+    parser.add_argument("-o", "--outfile", help="Output Python file (default: stdout)")
     parser.add_argument("-e", "--evaluate", help="Evaluate resulting python file as a test", action="store_true")
     parser.add_argument("-v", "--verbose", help="Verbose output", action="store_true")
     parser.add_argument("-nh", "--noheader", help="Omit date and version information from header", action="store_false")
@@ -125,18 +140,28 @@ def evaluate(module_name: str, fname: str, verbose: bool):
 
 def generate(argv: list[str] | None = None) -> int:
     opts = genargs().parse_args(argv)
-    file_base = str(os.path.basename(opts.infile.rsplit('.', 1)[0]))
-    if not opts.outfile:
-        opts.outfile = os.path.join(os.path.dirname(opts.infile), file_base + ".py")
-    try:
-        parsed = do_parse(opts.infile, opts.outfile, opts.verbose, opts.noheader)
-    except (JSGSyntaxError, JSGUnsupported, OSError) as e:
-        print(e)
-        parsed = False
-    if parsed:
+    with ExitStack() as resources:
+        outfilename = opts.outfile or None
+        evaluate_stdout = opts.evaluate and outfilename is None
+        if evaluate_stdout:
+            directory = resources.enter_context(TemporaryDirectory())
+            outfilename = os.path.join(directory, "generated.py")
+        verbose_file = opts.verbose and not evaluate_stdout
+
+        try:
+            parsed = do_parse(opts.infile, outfilename, verbose_file, opts.noheader)
+        except (JSGSyntaxError, JSGUnsupported, OSError) as e:
+            print(e, file=sys.stderr)
+            parsed = False
+        if not parsed:
+            print("Conversion failed", file=sys.stderr)
+            return 1
+
         if opts.evaluate:
-            evaluate("generate_python_namespace", opts.outfile, opts.verbose)               # Don't pollute namespace
+            if evaluate_stdout and opts.verbose:
+                print("Testing generated Python", file=sys.stderr)
+            evaluate("generate_python_namespace", outfilename, verbose_file)
+            if evaluate_stdout:
+                with open(outfilename, encoding="utf-8") as generated:
+                    _write_stdout(generated.read())
         return 0
-    else:
-        print("Conversion failed")
-        return 1

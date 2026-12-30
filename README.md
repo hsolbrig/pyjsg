@@ -102,24 +102,20 @@ The Python classes are for working with the data. `JSGPython.conforms` in `pyjsg
 ## Usage
 * Requires Python 3.x -- has been tested through Python 3.6.1.  (This module depends on some of the internal features of the [Python typing library](https://docs.python.org/3/library/typing.html), which is still under active development -- be careful upgrading to newer versions without first running the unit tests.)
 ```bash
-> pip install pyjsg
-> generate_parser -h
-usage: generate_parser [-h] [-o OUTFILE] [-e] infile
+python -m pip install 'pyjsg[compiler]'
+generate_parser -h
+```
 
-positional arguments:
-  infile                Input JSG specification
-
-optional arguments:
-  -h, --help            show this help message and exit
-  -o OUTFILE, --outfile OUTFILE
-                        Output python file (Default: {infile}.jsg)
-  -e, --evaluate        Evaluate resulting python file as a test
-  ```
 ### Setup
+
+`generate_parser` writes Python source to stdout by default. Pass
+`--outfile` to write directly to a file. Use `--evaluate` to test that the
+generated module loads successfully.
+
 ```bash
-> curl https://raw.githubusercontent.com/hsolbrig/shexTest/master/doc/ShExJ.jsg -o ShExJ.jsg
-> generate_parser ShExJ.jsg
-Output written to ShExJ.py
+curl https://raw.githubusercontent.com/hsolbrig/shexTest/master/doc/ShExJ.jsg -o ShExJ.jsg
+generate_parser ShExJ.jsg > ShExJ.py
+generate_parser ShExJ.jsg --outfile ShExJ.py --evaluate
 ```
 ### Python
 ```python
