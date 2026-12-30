@@ -181,14 +181,17 @@ def test_import_in_generated_file(tmp_path, capsys):
     (tmp_path / 'lib').mkdir()
     (tmp_path / 'main.jsg').write_text('.IMPORT "lib/b.jsg"; D { props v:value } N : [0-9]+ ;')
     (tmp_path / 'lib' / 'b.jsg').write_text('.TYPE type; props = p:N ; value = N | B ; B { b:[N*] } N : [a-z]+ ;')
+    generated = tmp_path / 'main.py'
     with pytest.warns(JSGWarning, match='.TYPE: ignored in file:'):
-        assert generate([str(tmp_path / 'main.jsg'), '-e']) == 0
+        assert generate([str(tmp_path / 'main.jsg'), '-o', str(generated), '-e']) == 0
     (tmp_path / 'lib' / 'b.jsg').unlink()
-    classes = JSGPython(python=str(tmp_path / 'main.py'))
+    classes = JSGPython(python=str(generated))
     assert classes.conforms('{"p": "1", "v": {"b": ["2"]}}').success
     assert not classes.conforms('{"p": "a", "v": "1"}').success
     assert generate([str(tmp_path / 'main.jsg')]) == 1
-    assert "can't load" in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "can't load" in captured.err
 
 
 # The same syntax in the Python classes
