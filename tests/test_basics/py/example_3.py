@@ -6,15 +6,15 @@ _CONTEXT = jsg.JSGContext()
 _CONTEXT.TYPE_EXCEPTIONS.append("doc")
 
 
-class _Anon1(jsg.JSGString):
+class _Anon1(jsg.String):
     pattern = jsg.JSGPattern(r'\*')
 
 
-class NAME(jsg.JSGString):
+class NAME(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[A-Za-z].*')
 
 
-class TEMPLATE(jsg.JSGString):
+class TEMPLATE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'\{.*\}')
 
 

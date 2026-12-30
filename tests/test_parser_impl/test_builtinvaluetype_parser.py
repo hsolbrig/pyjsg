@@ -7,9 +7,9 @@ from pyjsg.parser_impl.jsg_valuetype_parser import JSGValueType
 from tests.test_basics.parser import parse
 
 builtin_tests = [("@string", "jsg.String", "str", "None"),
-                 ("@number", "jsg.Number", "float", "None"),
-                 ("@int", "jsg.Integer", "int", "None"),
-                 ("@bool", "jsg.Boolean", "bool", "None"),
+                 ("@number", "jsg.JSONNumber", "float", "None"),
+                 ("@int", "jsg.JSONInteger", "int", "None"),
+                 ("@bool", "jsg.JSONBoolean", "bool", "None"),
                  ("@null", "jsg.JSGNull", "type(None)", "jsg.Empty"),
                  ("@array", "jsg.ArrayFactory('{name}', _CONTEXT, jsg.AnyType, 0, None)", "list", "None"),
                  ("@object", "jsg.ObjectFactory('{name}', _CONTEXT, jsg.Object)", "object", "None"),

@@ -13,19 +13,19 @@ _CONTEXT.TYPE_EXCEPTIONS.append("xsFacet")
 _CONTEXT.TYPE_EXCEPTIONS.append("NodeConstraint")
 
 
-class _Anon1(jsg.JSGString):
+class _Anon1(jsg.String):
     pattern = jsg.JSGPattern(r'(iri)|(bnode)|(nonliteral)|(literal)')
 
 
-class IRI(jsg.JSGString):
+class IRI(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]')
 
 
 class stringFacet_1_(jsg.JSGObject):
     _reference_types = []
-    _members = {'length': jsg.Integer,
-                'minlength': jsg.Integer,
-                'maxlength': jsg.Integer}
+    _members = {'length': typing.Optional[jsg.JSONInteger],
+                'minlength': typing.Optional[jsg.JSONInteger],
+                'maxlength': typing.Optional[jsg.JSONInteger]}
     _strict = True
 
     def __init__(self,
@@ -58,12 +58,12 @@ class stringFacet_2_(jsg.JSGObject):
 
 class numericFacet(jsg.JSGObject):
     _reference_types = []
-    _members = {'mininclusive': jsg.Integer,
-                'minexclusive': jsg.Integer,
-                'maxinclusive': jsg.Integer,
-                'maxexclusive': jsg.Integer,
-                'totaldigits': jsg.Integer,
-                'fractiondigits': jsg.Integer}
+    _members = {'mininclusive': typing.Optional[jsg.JSONInteger],
+                'minexclusive': typing.Optional[jsg.JSONInteger],
+                'maxinclusive': typing.Optional[jsg.JSONInteger],
+                'maxexclusive': typing.Optional[jsg.JSONInteger],
+                'totaldigits': typing.Optional[jsg.JSONInteger],
+                'fractiondigits': typing.Optional[jsg.JSONInteger]}
     _strict = True
 
     def __init__(self,
@@ -86,12 +86,12 @@ class numericFacet(jsg.JSGObject):
 
 class xsFacet_2_(jsg.JSGObject):
     _reference_types = [numericFacet]
-    _members = {'mininclusive': jsg.Integer,
-                'minexclusive': jsg.Integer,
-                'maxinclusive': jsg.Integer,
-                'maxexclusive': jsg.Integer,
-                'totaldigits': jsg.Integer,
-                'fractiondigits': jsg.Integer}
+    _members = {'mininclusive': typing.Optional[jsg.JSONInteger],
+                'minexclusive': typing.Optional[jsg.JSONInteger],
+                'maxinclusive': typing.Optional[jsg.JSONInteger],
+                'maxexclusive': typing.Optional[jsg.JSONInteger],
+                'totaldigits': typing.Optional[jsg.JSONInteger],
+                'fractiondigits': typing.Optional[jsg.JSONInteger]}
     _strict = True
 
     def __init__(self,
@@ -114,9 +114,9 @@ class xsFacet_2_(jsg.JSGObject):
 
 class stringFacet(jsg.JSGObject):
     _reference_types = [stringFacet_1_, stringFacet_2_]
-    _members = {'length': typing.Optional[jsg.Integer],
-                'minlength': typing.Optional[jsg.Integer],
-                'maxlength': typing.Optional[jsg.Integer],
+    _members = {'length': typing.Optional[jsg.JSONInteger],
+                'minlength': typing.Optional[jsg.JSONInteger],
+                'maxlength': typing.Optional[jsg.JSONInteger],
                 'pattern': typing.Optional[jsg.String],
                 'flags': typing.Optional[jsg.String]}
     _strict = True
@@ -140,9 +140,9 @@ class stringFacet(jsg.JSGObject):
 
 class xsFacet_1_(jsg.JSGObject):
     _reference_types = [stringFacet]
-    _members = {'length': typing.Optional[jsg.Integer],
-                'minlength': typing.Optional[jsg.Integer],
-                'maxlength': typing.Optional[jsg.Integer],
+    _members = {'length': typing.Optional[jsg.JSONInteger],
+                'minlength': typing.Optional[jsg.JSONInteger],
+                'maxlength': typing.Optional[jsg.JSONInteger],
                 'pattern': typing.Optional[jsg.String],
                 'flags': typing.Optional[jsg.String]}
     _strict = True
@@ -166,17 +166,17 @@ class xsFacet_1_(jsg.JSGObject):
 
 class xsFacet(jsg.JSGObject):
     _reference_types = [xsFacet_1_, xsFacet_2_]
-    _members = {'length': typing.Optional[typing.Optional[jsg.Integer]],
-                'minlength': typing.Optional[typing.Optional[jsg.Integer]],
-                'maxlength': typing.Optional[typing.Optional[jsg.Integer]],
-                'pattern': typing.Optional[typing.Optional[jsg.String]],
-                'flags': typing.Optional[typing.Optional[jsg.String]],
-                'mininclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'minexclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'maxinclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'maxexclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'totaldigits': typing.Optional[typing.Optional[jsg.Integer]],
-                'fractiondigits': typing.Optional[typing.Optional[jsg.Integer]]}
+    _members = {'length': typing.Optional[jsg.JSONInteger],
+                'minlength': typing.Optional[jsg.JSONInteger],
+                'maxlength': typing.Optional[jsg.JSONInteger],
+                'pattern': typing.Optional[jsg.String],
+                'flags': typing.Optional[jsg.String],
+                'mininclusive': typing.Optional[jsg.JSONInteger],
+                'minexclusive': typing.Optional[jsg.JSONInteger],
+                'maxinclusive': typing.Optional[jsg.JSONInteger],
+                'maxexclusive': typing.Optional[jsg.JSONInteger],
+                'totaldigits': typing.Optional[jsg.JSONInteger],
+                'fractiondigits': typing.Optional[jsg.JSONInteger]}
     _strict = True
 
     def __init__(self,
@@ -211,17 +211,17 @@ class NodeConstraint(jsg.JSGObject):
     _reference_types = [xsFacet]
     _members = {'nodeKind': typing.Optional[_Anon1],
                 'datatype': typing.Optional[IRI],
-                'length': typing.Optional[typing.Optional[jsg.Integer]],
-                'minlength': typing.Optional[typing.Optional[jsg.Integer]],
-                'maxlength': typing.Optional[typing.Optional[jsg.Integer]],
-                'pattern': typing.Optional[typing.Optional[jsg.String]],
-                'flags': typing.Optional[typing.Optional[jsg.String]],
-                'mininclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'minexclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'maxinclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'maxexclusive': typing.Optional[typing.Optional[jsg.Integer]],
-                'totaldigits': typing.Optional[typing.Optional[jsg.Integer]],
-                'fractiondigits': typing.Optional[typing.Optional[jsg.Integer]]}
+                'length': typing.Optional[jsg.JSONInteger],
+                'minlength': typing.Optional[jsg.JSONInteger],
+                'maxlength': typing.Optional[jsg.JSONInteger],
+                'pattern': typing.Optional[jsg.String],
+                'flags': typing.Optional[jsg.String],
+                'mininclusive': typing.Optional[jsg.JSONInteger],
+                'minexclusive': typing.Optional[jsg.JSONInteger],
+                'maxinclusive': typing.Optional[jsg.JSONInteger],
+                'maxexclusive': typing.Optional[jsg.JSONInteger],
+                'totaldigits': typing.Optional[jsg.JSONInteger],
+                'fractiondigits': typing.Optional[jsg.JSONInteger]}
     _strict = True
 
     def __init__(self,

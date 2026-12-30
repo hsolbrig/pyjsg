@@ -242,13 +242,13 @@ class expr_7_(jsg.JSGObject):
 
 class expr(jsg.JSGObject):
     _reference_types = [expr_1_, expr_2_, expr_3_, expr_4_, expr_5_, expr_6_, expr_7_]
-    _members = {'id': typing.Optional[typing.Optional[jsg.String]],
-                'id': typing.Optional[typing.Optional[jsg.String]],
-                'id': typing.Optional[typing.Optional[jsg.String]],
-                'id': typing.Optional[typing.Optional[jsg.String]],
-                'id': typing.Optional[typing.Optional[jsg.String]],
-                'id': typing.Optional[typing.Optional[jsg.String]],
-                'id': typing.Optional[typing.Optional[jsg.String]]}
+    _members = {'id': typing.Optional[jsg.String],
+                'id': typing.Optional[jsg.String],
+                'id': typing.Optional[jsg.String],
+                'id': typing.Optional[jsg.String],
+                'id': typing.Optional[jsg.String],
+                'id': typing.Optional[jsg.String],
+                'id': typing.Optional[jsg.String]}
     _strict = True
 
     def __init__(self,

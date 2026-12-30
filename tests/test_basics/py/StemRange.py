@@ -10,7 +10,7 @@ _CONTEXT.TYPE_EXCEPTIONS.append("StemRange")
 
 
 class IRI(jsg.String):
-    pattern = jsg.JSGPattern(r'')
+    pattern = jsg.String.pattern
 
 
 class Wildcard(jsg.JSGObject):

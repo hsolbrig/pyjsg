@@ -17,19 +17,19 @@ _CONTEXT.TYPE_EXCEPTIONS.append("listReq")
 _CONTEXT.TYPE_EXCEPTIONS.append("listList")
 
 
-class INTEGER(jsg.JSGString):
+class INTEGER(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class DECIMAL(jsg.JSGString):
+class DECIMAL(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class DOUBLE(jsg.JSGString):
+class DOUBLE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class STRING(jsg.JSGString):
+class STRING(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[a-z]*')
 
 
@@ -60,10 +60,10 @@ class optFacet(jsg.JSGObject):
 
 class reqFacet(jsg.JSGObject):
     _reference_types = []
-    _members = {'mininclusive': numericLiteral,
-                'minexclusive': numericLiteral,
-                'maxinclusive': numericLiteral,
-                'maxexclusive': numericLiteral}
+    _members = {'mininclusive': typing.Optional[numericLiteral],
+                'minexclusive': typing.Optional[numericLiteral],
+                'maxinclusive': typing.Optional[numericLiteral],
+                'maxexclusive': typing.Optional[numericLiteral]}
     _strict = True
 
     def __init__(self,
@@ -82,10 +82,10 @@ class reqFacet(jsg.JSGObject):
 
 class listFacet(jsg.JSGObject):
     _reference_types = []
-    _members = {'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, numericLiteral, 0, None),
-                'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, numericLiteral, 0, None),
-                'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, numericLiteral, 0, None),
-                'maxexclusive': jsg.ArrayFactory('maxexclusive', _CONTEXT, numericLiteral, 0, None)}
+    _members = {'mininclusive': typing.Optional[jsg.ArrayFactory('mininclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'minexclusive': typing.Optional[jsg.ArrayFactory('minexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxinclusive': typing.Optional[jsg.ArrayFactory('maxinclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxexclusive': typing.Optional[jsg.ArrayFactory('maxexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)]}
     _strict = True
 
     def __init__(self,
@@ -132,7 +132,7 @@ class optOpt(jsg.JSGObject):
 
 class optReq(jsg.JSGObject):
     _reference_types = [optFacet]
-    _members = {'first': jsg.Integer,
+    _members = {'first': jsg.JSONInteger,
                 'mininclusive': typing.Optional[numericLiteral],
                 'minexclusive': typing.Optional[numericLiteral],
                 'maxinclusive': typing.Optional[numericLiteral],
@@ -161,10 +161,10 @@ class optReq(jsg.JSGObject):
 class optList(jsg.JSGObject):
     _reference_types = [optFacet]
     _members = {'first': jsg.ArrayFactory('first', _CONTEXT, INTEGER, 0, None),
-                'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, typing.Optional[numericLiteral], 0, None),
-                'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, typing.Optional[numericLiteral], 0, None),
-                'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, typing.Optional[numericLiteral], 0, None),
-                'maxexclusive': jsg.ArrayFactory('maxexclusive', _CONTEXT, typing.Optional[numericLiteral], 0, None),
+                'mininclusive': typing.Optional[numericLiteral],
+                'minexclusive': typing.Optional[numericLiteral],
+                'maxinclusive': typing.Optional[numericLiteral],
+                'maxexclusive': typing.Optional[numericLiteral],
                 'last': jsg.ArrayFactory('last', _CONTEXT, STRING, 0, None)}
     _strict = True
 
@@ -216,11 +216,11 @@ class reqOpt(jsg.JSGObject):
 
 class reqReq(jsg.JSGObject):
     _reference_types = [reqFacet]
-    _members = {'first': jsg.Integer,
-                'mininclusive': numericLiteral,
-                'minexclusive': numericLiteral,
-                'maxinclusive': numericLiteral,
-                'maxexclusive': numericLiteral,
+    _members = {'first': jsg.JSONInteger,
+                'mininclusive': typing.Optional[numericLiteral],
+                'minexclusive': typing.Optional[numericLiteral],
+                'maxinclusive': typing.Optional[numericLiteral],
+                'maxexclusive': typing.Optional[numericLiteral],
                 'last': jsg.String}
     _strict = True
 
@@ -245,10 +245,10 @@ class reqReq(jsg.JSGObject):
 class reqList(jsg.JSGObject):
     _reference_types = [reqFacet]
     _members = {'first': jsg.ArrayFactory('first', _CONTEXT, INTEGER, 0, None),
-                'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, numericLiteral, 0, None),
-                'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, numericLiteral, 0, None),
-                'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, numericLiteral, 0, None),
-                'maxexclusive': jsg.ArrayFactory('maxexclusive', _CONTEXT, numericLiteral, 0, None),
+                'mininclusive': typing.Optional[numericLiteral],
+                'minexclusive': typing.Optional[numericLiteral],
+                'maxinclusive': typing.Optional[numericLiteral],
+                'maxexclusive': typing.Optional[numericLiteral],
                 'last': jsg.ArrayFactory('last', _CONTEXT, STRING, 0, None)}
     _strict = True
 
@@ -273,10 +273,10 @@ class reqList(jsg.JSGObject):
 class listOpt(jsg.JSGObject):
     _reference_types = [listFacet]
     _members = {'first': typing.Optional[INTEGER],
-                'mininclusive': typing.Optional[jsg.ArrayFactory('mininclusive', _CONTEXT, numericLiteral, 0, None)],
-                'minexclusive': typing.Optional[jsg.ArrayFactory('minexclusive', _CONTEXT, numericLiteral, 0, None)],
-                'maxinclusive': typing.Optional[jsg.ArrayFactory('maxinclusive', _CONTEXT, numericLiteral, 0, None)],
-                'maxexclusive': typing.Optional[jsg.ArrayFactory('maxexclusive', _CONTEXT, numericLiteral, 0, None)],
+                'mininclusive': typing.Optional[jsg.ArrayFactory('mininclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'minexclusive': typing.Optional[jsg.ArrayFactory('minexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxinclusive': typing.Optional[jsg.ArrayFactory('maxinclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxexclusive': typing.Optional[jsg.ArrayFactory('maxexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
                 'last': jsg.ArrayFactory('last', _CONTEXT, STRING, 1, None)}
     _strict = True
 
@@ -300,11 +300,11 @@ class listOpt(jsg.JSGObject):
 
 class listReq(jsg.JSGObject):
     _reference_types = [listFacet]
-    _members = {'first': jsg.Integer,
-                'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, numericLiteral, 0, None),
-                'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, numericLiteral, 0, None),
-                'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, numericLiteral, 0, None),
-                'maxexclusive': jsg.ArrayFactory('maxexclusive', _CONTEXT, numericLiteral, 0, None),
+    _members = {'first': jsg.JSONInteger,
+                'mininclusive': typing.Optional[jsg.ArrayFactory('mininclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'minexclusive': typing.Optional[jsg.ArrayFactory('minexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxinclusive': typing.Optional[jsg.ArrayFactory('maxinclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxexclusive': typing.Optional[jsg.ArrayFactory('maxexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
                 'last': jsg.String}
     _strict = True
 
@@ -329,10 +329,10 @@ class listReq(jsg.JSGObject):
 class listList(jsg.JSGObject):
     _reference_types = [listFacet]
     _members = {'first': jsg.ArrayFactory('first', _CONTEXT, INTEGER, 0, None),
-                'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, jsg.ArrayFactory('mininclusive', _CONTEXT, numericLiteral, 0, None), 0, None),
-                'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, jsg.ArrayFactory('minexclusive', _CONTEXT, numericLiteral, 0, None), 0, None),
-                'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, jsg.ArrayFactory('maxinclusive', _CONTEXT, numericLiteral, 0, None), 0, None),
-                'maxexclusive': jsg.ArrayFactory('maxexclusive', _CONTEXT, jsg.ArrayFactory('maxexclusive', _CONTEXT, numericLiteral, 0, None), 0, None),
+                'mininclusive': typing.Optional[jsg.ArrayFactory('mininclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'minexclusive': typing.Optional[jsg.ArrayFactory('minexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxinclusive': typing.Optional[jsg.ArrayFactory('maxinclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
+                'maxexclusive': typing.Optional[jsg.ArrayFactory('maxexclusive', _CONTEXT, typing.Union[INTEGER, DECIMAL, DOUBLE], 0, None)],
                 'last': jsg.ArrayFactory('last', _CONTEXT, STRING, 0, None)}
     _strict = True
 

@@ -5,7 +5,7 @@ from pyjsg.parser.jsgParserVisitor import jsgParserVisitor
 from pyjsg.parser_impl.jsg_doc_context import JSGDocContext, PythonGeneratorElement
 from pyjsg.parser_impl.jsg_ebnf_parser import JSGEbnf
 from pyjsg.parser_impl.jsg_valuetype_parser import JSGValueType
-from pyjsg.parser_impl.parser_utils import as_token, is_valid_python, get_terminal, esc_kw, flatten, t
+from pyjsg.parser_impl.parser_utils import as_token, is_valid_python, get_terminal, esc_kw, flatten, t, JSGUnsupported
 
 
 class JSGPairDef(jsgParserVisitor, PythonGeneratorElement):
@@ -36,6 +36,10 @@ class JSGPairDef(jsgParserVisitor, PythonGeneratorElement):
         else:
             return f"pairDef: typeReference: {self._type_reference}{self._ebnf}"
 
+    @property
+    def reference(self) -> str | None:
+        return self._type_reference
+
     def is_reference_type(self) -> bool:
         return self._type_reference is not None
 
@@ -47,13 +51,13 @@ class JSGPairDef(jsgParserVisitor, PythonGeneratorElement):
         :return: raw name/ signature type for all elements in this pair
         """
         if self._type_reference:
-            rval: list[tuple[str, str]] = []
-            for n, t in self._context.reference(self._type_reference).members_entries(all_are_optional):
-                rval.append((n, self._ebnf.signature_cardinality(t, all_are_optional).format(name=n)))
-            return rval
+            # A cardinality repeats the rule.  It has no effect on the types of the properties.
+            return self._context.reference(self._type_reference).members_entries(
+                all_are_optional or self._ebnf.min == 0)
         else:
-            sig = self._ebnf.signature_cardinality(self._typ.reference_type(), all_are_optional)
-            return [(name, sig.format(name=name)) for name in self._names]
+            # (a|b):T is just one of them
+            sig = self._ebnf.signature_cardinality(self._typ.reference_type(), all_are_optional or len(self._names) > 1)
+            return [(name, sig.replace("'{name}'", repr(name))) for name in self._names]
 
     def signature_type(self) -> str:
         base_type = self._typ.signature_type() if self._typ \
@@ -114,16 +118,16 @@ class JSGPairDef(jsgParserVisitor, PythonGeneratorElement):
                 rval.append(f"self.{raw_name} = {cons}")
         elif is_valid_python(cooked_name):
             if prefix:
-                rval.append(f"setattr(self, '{raw_name}', getattr({prefix}, '{raw_name}')")
+                rval.append(f"setattr(self, {raw_name!r}, getattr({prefix}, {raw_name!r}))")
             else:
-                cons = f"{cooked_name} if {cooked_name} is not {mt_val} else _kwargs.get('{raw_name}', {mt_val})"
-                rval.append(f"setattr(self, '{raw_name}', {cons})")
+                cons = f"{cooked_name} if {cooked_name} is not {mt_val} else _kwargs.get({raw_name!r}, {mt_val})"
+                rval.append(f"setattr(self, {raw_name!r}, {cons})")
         else:
-            getter = f"_kwargs.get('{raw_name}', {mt_val})"
+            getter = f"_kwargs.get({raw_name!r}, {mt_val})"
             if prefix:
-                rval.append(f"setattr(self, '{raw_name}', getattr({prefix}, '{getter}')")
+                rval.append(f"setattr(self, {raw_name!r}, getattr({prefix}, {raw_name!r}))")
             else:
-                rval.append(f"setattr(self, '{raw_name}', {getter})")
+                rval.append(f"setattr(self, {raw_name!r}, {getter})")
 
         return rval
 
@@ -146,19 +150,24 @@ class JSGPairDef(jsgParserVisitor, PythonGeneratorElement):
     #   Visitors
     # ***************
     def visitPairDef(self, ctx: jsgParser.PairDefContext):
-        """ pairDef: name COLON valueType ebnfSuffix? 
-                     | idref ebnfSuffix?
-                     | OPREN name (BAR? name)+ CPREN COLON valueType ebnfSuffix?
+        """ pairDef: idref ebnfSuffix? | propertyDef
+            propertyDef: name COLON valueType ebnfSuffix?
+                         | OPREN name (BAR? name)+ CPREN COLON valueType ebnfSuffix?
+                         | ... which JSGObjectExpr handles
         """
-        if ctx.name():          # Options 1 or 3
-            self.visitChildren(ctx)
+        if ctx.propertyDef():
+            self.visitChildren(ctx.propertyDef())
+            if self._ebnf.multiple_elements:            # An object can't repeat a property
+                if len(self._names) == 1 and self._ebnf.min > 1:
+                    raise JSGUnsupported(f"{ctx.getText()}, which nothing can satisfy")
+                self._ebnf.min, self._ebnf.max = min(self._ebnf.min, 1), 1
         else:
             self._type_reference = as_token(ctx)
             if ctx.ebnfSuffix():
                 self.visit(ctx.ebnfSuffix())
 
     def visitName(self, ctx: jsgParser.NameContext):
-        """ name: ID | STRING """
+        """ name: ID | LEXER_ID_REF | STRING """
         rtkn = get_terminal(ctx)
         tkn = esc_kw(rtkn)
         self._names[rtkn] = tkn

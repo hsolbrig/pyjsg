@@ -9,7 +9,8 @@ from pyjsg.parser_impl.jsg_valuetype_parser import JSGValueType
 
 from pyjsg.parser.jsgParserVisitor import jsgParserVisitor
 from pyjsg.parser_impl.jsg_doc_context import JSGDocContext, JSGForwardRef
-from .parser_utils import as_token, as_tokens
+from pyjsg.parser_impl.jsg_schema import terminal_name
+from .parser_utils import as_token, as_tokens, quoted
 
 # Outermost python template
 #
@@ -34,6 +35,7 @@ class JSGDocParser(jsgParserVisitor):
         jsgParserVisitor.__init__(self)
         self._context = JSGDocContext() if context is None else context
         self.text: str = ""
+        self._value_rules: set[str] = set()
 
     def as_python(self, infile, include_original_shex: bool=False, emit_header: bool=True):
         """ Return the python representation of the document """
@@ -72,13 +74,18 @@ class JSGDocParser(jsgParserVisitor):
     # ****************************
     # Directives
     # ****************************
-    def visitDoc(self, ctx: jsgParser.DocContext):
+    def visitDoc(self, ctx: jsgParser.DocContext, elements: list[jsgParser.GrammarEltContext] | None = None):
+        """ elements: the definitions, if some of them are imported """
         self.text = ctx.getText()
-        self.visitChildren(ctx)
+        if elements is None:
+            elements = ctx.grammarElt()
+        self._value_rules = value_rules(elements)
+        for child in ctx.directive() + elements:
+            self.visit(child)
 
     def visitTypeDirective(self, ctx: jsgParser.TypeDirectiveContext):
-        """ directive: '.TYPE' name typeExceptions? SEMI """
-        self._context.directives.append('_CONTEXT.TYPE = "{}"'.format(as_token(ctx.name())))
+        """ typeDirective: TYPE name typeExceptions? SEMI """
+        self._context.directives.append(f'_CONTEXT.TYPE = {quoted(as_token(ctx.name()))}')
         self._context.has_typeid = True
         self.visitChildren(ctx)
 
@@ -88,43 +95,92 @@ class JSGDocParser(jsgParserVisitor):
             self._context.directives.append('_CONTEXT.TYPE_EXCEPTIONS.append("{}")'.format(tkn))
 
     def visitIgnoreDirective(self, ctx: jsgParser.IgnoreDirectiveContext):
-        """ directive: '.IGNORE' name* SEMI """
+        """ ignoreDirective: IGNORE name* SEMI """
         for name in as_tokens(ctx.name()):
-            self._context.directives.append('_CONTEXT.IGNORE.append("{}")'.format(name))
+            self._context.directives.append(f'_CONTEXT.IGNORE.append({quoted(name)})')
+
+    def visitImportDirective(self, ctx: jsgParser.ImportDirectiveContext):
+        """ visitDoc gets the definitions that this refers to """
 
     # ****************************
     # JSON object definition
     # ****************************
     def visitObjectDef(self, ctx: jsgParser.ObjectDefContext):
-        """ objectDef: ID objectExpr """
-        name = as_token(ctx)
+        """ objectDef: defName objectExpr """
+        name = as_token(ctx.defName())
         self._context.grammarelts[name] = JSGObjectExpr(self._context, ctx.objectExpr(), name)
 
     # ****************************
     # JSON array definition
     # ****************************
     def visitArrayDef(self, ctx: jsgParser.ArrayDefContext):
-        """ arrayDef : ID arrayExpr """
-        self._context.grammarelts[as_token(ctx)] = JSGArrayExpr(self._context, ctx.arrayExpr())
+        """ arrayDef : defName arrayExpr """
+        self._context.grammarelts[as_token(ctx.defName())] = JSGArrayExpr(self._context, ctx.arrayExpr())
 
     # ************************
-    # Macro that represents an abstract object
+    # Rule: either a set of properties, which acts as an abstract object, or a type of value
     # ************************
-    def visitObjectMacro(self, ctx: jsgParser.ObjectExprContext):
-        """ objectMacro : ID EQUALS membersDef SEMI """
-        name = as_token(ctx)
-        self._context.grammarelts[name] = JSGObjectExpr(self._context, ctx.membersDef(), name)
-
-    # ************************
-    # Macro that represents an abstract value type
-    # ************************
-    def visitValueTypeMacro(self, ctx: jsgParser.ValueTypeMacroContext):
-        """ valueTypeMacro : ID EQUALS nonRefValueType (BAR nonRefValueType)* SEMI """
-        self._context.grammarelts[as_token(ctx)] = JSGValueType(self._context, ctx)
+    def visitRuleDef(self, ctx: jsgParser.RuleDefContext):
+        """ ruleDef: defName EQUALS ruleAlt (BAR ruleAlt)* SEMI """
+        name = as_token(ctx.defName())
+        self._context.grammarelts[name] = JSGValueType(self._context, ctx) if name in self._value_rules \
+            else JSGObjectExpr(self._context, ctx, name)
 
     # ************************
     # Lexer Rule
     # ************************
     def visitLexerRuleSpec(self, ctx: jsgParser.LexerRuleSpecContext):
-        """ lexerRuleSpec: LEXER_ID COLON lexerRuleBlock SEMI """
-        self._context.grammarelts[as_token(ctx)] = JSGLexerRuleBlock(self._context, ctx.lexerRuleBlock())
+        """ lexerRuleSpec: TERMINAL_DEF lexerRuleBlock SEMI """
+        self._context.grammarelts[terminal_name(ctx)] = JSGLexerRuleBlock(self._context, ctx.lexerRuleBlock())
+
+
+def lone_idref(alt: jsgParser.RuleAltContext) -> str | None:
+    """ The reference in an alternative that is just that, which can be to a type or to a rule with properties """
+    if len(alt.member()) != 1 or alt.member(0).COMMA():
+        return None
+    pair = alt.member(0).pairDef()
+    return as_token(pair) if pair.idref() and not pair.ebnfSuffix() else None
+
+
+def value_rules(elements: list[jsgParser.GrammarEltContext]) -> set[str]:
+    """ Return the names of the rules that stand for a type of value rather than for a set of properties """
+    rules: dict[str, jsgParser.RuleDefContext] = {}
+    values: set[str] = set()                # everything that is a type of value but not an object
+    for elt in elements:
+        if elt.ruleDef():
+            rules[as_token(elt.ruleDef().defName())] = elt.ruleDef()
+        elif elt.arrayDef():
+            values.add(as_token(elt.arrayDef().defName()))
+        elif elt.lexerRuleSpec():
+            values.add(terminal_name(elt.lexerRuleSpec()))
+
+    used_as_type: set[str] = set()
+
+    def find_types(ctx):
+        if isinstance(ctx, (jsgParser.ValueTypeContext, jsgParser.TypeAtomContext)) and ctx.idref():
+            used_as_type.add(as_token(ctx))
+        for child in getattr(ctx, 'children', None) or []:
+            find_types(child)
+    for elt in elements:
+        find_types(elt)
+
+    # These consist of references, so what they are depends on the other rules
+    undecided = {}
+    for name, rule in rules.items():
+        refs = [lone_idref(alt) for alt in rule.ruleAlt()]
+        if any(alt.ruleValue() for alt in rule.ruleAlt()):
+            values.add(name)
+            used_as_type.update(ref for ref in refs if ref)
+        elif all(refs):
+            undecided[name] = refs
+    changed = True
+    while changed:
+        changed = False
+        for name, refs in list(undecided.items()):
+            properties = any(ref in rules and ref not in values and ref not in undecided for ref in refs)
+            if not properties and (name in used_as_type or any(ref in values for ref in refs)):
+                values.add(name)
+                used_as_type.update(refs)
+                del undecided[name]
+                changed = True
+    return values & rules.keys()

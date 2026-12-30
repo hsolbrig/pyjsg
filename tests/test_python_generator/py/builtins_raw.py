@@ -13,9 +13,9 @@ _CONTEXT.TYPE_EXCEPTIONS.append("another_object")
 class doc(jsg.JSGObject):
     _reference_types = []
     _members = {'v 1': jsg.String,
-                'v 2': jsg.Number,
-                'v 3': jsg.Integer,
-                'v 4': jsg.Boolean,
+                'v 2': jsg.JSONNumber,
+                'v 3': jsg.JSONInteger,
+                'v 4': jsg.JSONBoolean,
                 'v 5': jsg.JSGNull,
                 'v 6': jsg.ArrayFactory('v 6', _CONTEXT, jsg.AnyType, 0, None),
                 'v 7': jsg.ObjectFactory('v 7', _CONTEXT, jsg.Object)}

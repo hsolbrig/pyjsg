@@ -1,7 +1,7 @@
 from pyjsg.parser.jsgParser import *
 from pyjsg.parser.jsgParserVisitor import jsgParserVisitor
 from pyjsg.parser_impl.jsg_doc_context import JSGDocContext, PythonGeneratorElement
-from pyjsg.parser_impl.parser_utils import flatten_unique
+from pyjsg.parser_impl.parser_utils import JSGUnsupported, flatten_unique
 import sys
 
 version = sys.version_info
@@ -66,10 +66,15 @@ class JSGArrayExpr(jsgParserVisitor, PythonGeneratorElement):
     #   Visitors
     # ***************
     def visitArrayExpr(self, ctx: jsgParser.ArrayExprContext):
-        """ arrayExpr: OBRACKET valueType (BAR valueType)* ebnfSuffix? CBRACKET; """
+        """ arrayExpr: OBRACKET arrayMembers (COMMA arrayMembers)* arrayIncludes* CBRACKET;
+            arrayMembers: valueType (BAR valueType)* ebnfSuffix? ;
+        """
+        if ctx.COMMA() or ctx.arrayIncludes():
+            raise JSGUnsupported(ctx.getText())
+        members = ctx.arrayMembers(0)
         from pyjsg.parser_impl.jsg_ebnf_parser import JSGEbnf
 
         from pyjsg.parser_impl.jsg_valuetype_parser import JSGValueType
-        self._types = [JSGValueType(self._context, vt) for vt in ctx.valueType()]
-        if ctx.ebnfSuffix():
-            self._ebnf = JSGEbnf(self._context, ctx.ebnfSuffix())
+        self._types = [JSGValueType(self._context, vt) for vt in members.valueType()]
+        if members.ebnfSuffix():
+            self._ebnf = JSGEbnf(self._context, members.ebnfSuffix())

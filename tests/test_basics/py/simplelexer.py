@@ -6,15 +6,15 @@ _CONTEXT = jsg.JSGContext()
 
 
 
-class HEX(jsg.JSGString):
+class HEX(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]|[A-F]|[a-f]')
 
 
-class EXPONENT(jsg.JSGString):
+class EXPONENT(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[eE][+-]?[0-9]+')
 
 
-class LANGTAG(jsg.JSGString):
+class LANGTAG(jsg.JSGText):
     pattern = jsg.JSGPattern(r'@[a-zA-Z]+(\-[a-zA-Z0-9]+)*')
 
 _CONTEXT.NAMESPACE = locals()

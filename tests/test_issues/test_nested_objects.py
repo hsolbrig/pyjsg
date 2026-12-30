@@ -8,19 +8,19 @@ def test_nested_objects():
     """
     jsg = """
     directory {
-        entries: {
+        entries: [{
             id: ID,
             name: {
                 first: @string,
                 middle: [@string]?,
                 last: @string
             },
-            address: {
+            address: [{
                 city: @string,
                 state: @string,
                 zip: @int?
-            }*
-        }*
+            }*]
+        }*]
     }
 
     @terminals

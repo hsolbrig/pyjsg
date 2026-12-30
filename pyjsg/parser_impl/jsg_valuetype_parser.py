@@ -1,11 +1,9 @@
-from typing import cast
-
 from pyjsg.parser.jsgParser import *
 from pyjsg.parser.jsgParserVisitor import jsgParserVisitor
 from pyjsg.parser_impl.jsg_arrayexpr_parser import JSGArrayExpr
 from pyjsg.parser_impl.jsg_builtinvaluetype_parser import JSGBuiltinValueType
 from pyjsg.parser_impl.jsg_doc_context import JSGDocContext, PythonGeneratorElement
-from pyjsg.parser_impl.parser_utils import as_token, flatten_unique
+from pyjsg.parser_impl.parser_utils import JSGUnsupported, as_token, flatten_unique
 import sys
 
 version = sys.version_info
@@ -16,8 +14,8 @@ class JSGValueType(jsgParserVisitor, PythonGeneratorElement):
     """ Parser for valueType production """
 
     def __init__(self, context: JSGDocContext,
-                 ctx: jsgParser.ValueTypeContext | jsgParser.ValueTypeMacroContext | jsgParser.NonRefValueTypeContext |
-                      None = None):
+                 ctx: jsgParser.ValueTypeContext | jsgParser.RuleDefContext | jsgParser.NonRefValueTypeContext |
+                      jsgParser.PairDefContext | None = None):
         self._context = context
 
         # With the exception of lexeridref and alttypelist, all options below are mutually exclusive
@@ -142,20 +140,24 @@ class JSGValueType(jsgParserVisitor, PythonGeneratorElement):
     #   Visitors
     # ***************
     def visitValueType(self, ctx: jsgParser.ValueTypeContext):
-        """ valueType: idref | nonRefValueType """
+        """ valueType: (idref | nonRefValueType) (DASH typeAtom)* """
+        if ctx.DASH():
+            raise JSGUnsupported(ctx.getText())
         if ctx.idref():
             self._typeid = as_token(ctx)
         else:
             self.visitChildren(ctx)
 
     def visitNonRefValueType(self, ctx: jsgParser.NonRefValueTypeContext):
-        """ nonRefValueType: LEXER_ID_REF | STRING | builtinValueType | objectExpr | arrayExpr  
-                             | OPREN typeAlternatives CPREN | ANY """
+        """ nonRefValueType: LEXER_ID_REF | STRING | INT (RANGE INT?)? | DOLLAR name | builtinValueType | objectExpr
+                             | arrayExpr | OPREN typeAlternatives CPREN """
+        if ctx.INT() or ctx.DOLLAR():
+            raise JSGUnsupported(ctx.getText())
         if ctx.LEXER_ID_REF():                  # Reference to a lexer token
             self._lexeridref = as_token(ctx)
         elif ctx.STRING():                      # Anonymous lexer token
             from pyjsg.parser_impl.jsg_lexerruleblock_parser import JSGLexerRuleBlock
-            lrb = JSGLexerRuleBlock(self._context)
+            lrb = JSGLexerRuleBlock(self._context, base_type="jsg.String")
             lrb.add_string(ctx.getText()[1:-1], False)
             self._lexeridref = self._context.anon_id()
             self._context.grammarelts[self._lexeridref] = lrb
@@ -176,24 +178,43 @@ class JSGValueType(jsgParserVisitor, PythonGeneratorElement):
         from pyjsg.parser_impl.jsg_arrayexpr_parser import JSGArrayExpr
         self._arrayDef = JSGArrayExpr(self._context, ctx)
 
-    def visitValueTypeMacro(self, ctx: jsgParser.ValueTypeMacroContext):
-        # valueTypeMacro: ID EQUALS nonRefValueType (BAR nonRefValueType)* SEMI;
-        if len(ctx.nonRefValueType()) > 1:
-            self._proc_value_types(ctx.nonRefValueType())
+    def visitRuleDef(self, ctx: jsgParser.RuleDefContext):
+        """ ruleDef: defName EQUALS ruleAlt (BAR ruleAlt)* SEMI ;
+            ruleAlt: COMMA | member+ | ruleValue | ;            where a member that is an idref can also be a type
+            ruleValue: nonRefValueType (DASH typeAtom)* | idref (DASH typeAtom)+ ;
+        """
+        types = []
+        for alt in ctx.ruleAlt():
+            if alt.ruleValue():
+                if alt.ruleValue().DASH():
+                    raise JSGUnsupported(alt.getText())
+                types.append(alt.ruleValue().nonRefValueType())
+            elif len(alt.member()) == 1 and not alt.member(0).COMMA() and alt.member(0).pairDef().idref() \
+                    and not alt.member(0).pairDef().ebnfSuffix():
+                types.append(alt.member(0).pairDef())
+            else:
+                raise JSGUnsupported(f"{ctx.getText()}, which mixes properties and types")
+        if len(types) > 1:
+            self._proc_value_types(types)
         else:
-            self.visit(ctx.nonRefValueType(0))
+            self.visit(types[0])
+
+    def visitPairDef(self, ctx: jsgParser.PairDefContext):
+        """ A lone idref in a rule """
+        self._typeid = as_token(ctx)
 
     def visitTypeAlternatives(self, ctx: jsgParser.TypeAlternativesContext):
         self._proc_value_types(ctx.valueType())
 
     def _proc_value_types(self,
-                          ctx: list[jsgParser.ValueTypeContext] | list[jsgParser.NonRefValueTypeContext]):
+                          ctx: list[jsgParser.ValueTypeContext | jsgParser.NonRefValueTypeContext |
+                                    jsgParser.PairDefContext]):
         from pyjsg.parser_impl.jsg_lexerruleblock_parser import JSGLexerRuleBlock
 
         stringalts = []                 # Aggregate multiple strings into a single type
         for vt in ctx:
-            nrvt = vt.nonRefValueType() if isinstance(vt, jsgParser.ValueTypeContext) \
-                else cast(jsgParser.NonRefValueTypeContext, vt)
+            nrvt = vt.nonRefValueType() if isinstance(vt, jsgParser.ValueTypeContext) and not vt.DASH() \
+                else vt if isinstance(vt, jsgParser.NonRefValueTypeContext) else None
             stringval = nrvt.STRING() if nrvt else None
             if stringval:
                 stringalts.append(stringval.getText()[1:-1])
@@ -201,7 +222,7 @@ class JSGValueType(jsgParserVisitor, PythonGeneratorElement):
                 self._alttypelist.append(JSGValueType(self._context, vt))
 
         if stringalts:
-            lrb = JSGLexerRuleBlock(self._context)
+            lrb = JSGLexerRuleBlock(self._context, base_type="jsg.String")
             lrb.add_strings(stringalts)
             self._lexeridref = self._context.anon_id()
             self._context.grammarelts[self._lexeridref] = lrb

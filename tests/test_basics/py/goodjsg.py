@@ -17,19 +17,19 @@ _CONTEXT.TYPE_EXCEPTIONS.append("listReq")
 _CONTEXT.TYPE_EXCEPTIONS.append("listList")
 
 
-class INTEGER(jsg.JSGString):
+class INTEGER(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class DECIMAL(jsg.JSGString):
+class DECIMAL(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class DOUBLE(jsg.JSGString):
+class DOUBLE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class STRING(jsg.JSGString):
+class STRING(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[a-z]*')
 
 
@@ -132,7 +132,7 @@ class optOpt(jsg.JSGObject):
 
 class optReq(jsg.JSGObject):
     _reference_types = [optFacet]
-    _members = {'first': jsg.Integer,
+    _members = {'first': jsg.JSONInteger,
                 'mininclusive': typing.Optional[numericLiteral],
                 'minexclusive': typing.Optional[numericLiteral],
                 'maxinclusive': typing.Optional[numericLiteral],
@@ -216,7 +216,7 @@ class reqOpt(jsg.JSGObject):
 
 class reqReq(jsg.JSGObject):
     _reference_types = [reqFacet]
-    _members = {'first': jsg.Integer,
+    _members = {'first': jsg.JSONInteger,
                 'mininclusive': numericLiteral,
                 'minexclusive': numericLiteral,
                 'maxinclusive': numericLiteral,
@@ -300,7 +300,7 @@ class listOpt(jsg.JSGObject):
 
 class listReq(jsg.JSGObject):
     _reference_types = [listFacet]
-    _members = {'first': jsg.Integer,
+    _members = {'first': jsg.JSONInteger,
                 'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, numericLiteral, 0, None),
                 'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, numericLiteral, 0, None),
                 'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, numericLiteral, 0, None),

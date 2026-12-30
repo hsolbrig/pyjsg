@@ -9,7 +9,7 @@ _CONTEXT = jsg.JSGContext()
 _CONTEXT.TYPE_EXCEPTIONS.append("Shape")
 
 
-shapeExprLabel = typing.Union[jsg.Integer, jsg.String]
+shapeExprLabel = typing.Union[jsg.JSONInteger, jsg.String]
 
 
 class Shape(jsg.JSGObject):

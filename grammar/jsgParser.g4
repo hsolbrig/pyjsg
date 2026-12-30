@@ -5,61 +5,84 @@ parser grammar jsgParser;
 
 options {tokenVocab = jsgLexer; }
 
-doc					: typeDirective? ignoreDirective* grammarElt* lexerRules? EOF ;
+doc					: directive* grammarElt* EOF ;
+directive           : typeDirective | ignoreDirective | importDirective ;
 typeDirective       : TYPE name typeExceptions? SEMI ;
 typeExceptions      : DASH idref+ ;
 ignoreDirective	    : IGNORE name* SEMI ;                          // references to objects, arrays
+importDirective     : IMPORT STRING SEMI ;
 
 grammarElt			: objectDef
                     | arrayDef
-                    | objectMacro
-                    | valueTypeMacro
+                    | ruleDef
+                    | lexerRuleSpec
                     ;
 
+defName             : ID | LEXER_ID_REF ;
+
 // JSON object definition
-objectDef			: ID objectExpr ;
+objectDef			: defName objectExpr ;
 objectExpr			: OBRACE membersDef? CBRACE
-					| OBRACE (LEXER_ID_REF | ANY)? MAPSTO valueType ebnfSuffix? CBRACE
+					| OBRACE MAPSTO valueType ebnfSuffix? CBRACE        // the same as { . -> T }
 					;
 
 // JSON object members
 membersDef          : COMMA
                     | member+ (BAR altMemberDef)* (BAR lastComma)? ;
 altMemberDef        : member* ;
-member              : pairDef COMMA? ;
+member              : pairDef COMMA? ;                                  // a comma after the last one is ...
 lastComma           : COMMA ;
 
 
 // JSON pair definition
-pairDef     		: name COLON valueType ebnfSuffix?                  // name : value [cardinality]
-                    | idref ebnfSuffix?                                 // Must reference an objectDef or objectMacro
-					| OPREN name+ CPREN COLON valueType ebnfSuffix?     // shorthand for above
+pairDef     		: idref ebnfSuffix?                                 // Must reference a ruleDef with properties
+                    | propertyDef
+                    ;
+propertyDef         : name COLON valueType ebnfSuffix?                  // name : value [cardinality]
+					| OPREN name (BAR? name)+ CPREN COLON valueType ebnfSuffix?     // one of the names
+					| (ID | LEXER_ID_REF | ANY) MAPSTO valueType ebnfSuffix?        // names that match a pattern
+					| ELLIPSIS                                          // the same as . -> .*
+					| OPREN propertyGroup (BAR propertyGroup)+ CPREN    // one of the groups
 					;
-name                : ID|STRING ;
+propertyGroup       : propertyDef+ ;
+name                : ID | LEXER_ID_REF | STRING ;
 
 
-// JSON array definition
-arrayDef			: ID arrayExpr ;
-arrayExpr			: OBRACKET valueType (BAR valueType)* ebnfSuffix? CBRACKET;
+// JSON array definition: a sequence of members, followed by members that it has to include
+arrayDef			: defName arrayExpr ;
+arrayExpr			: OBRACKET arrayMembers (COMMA arrayMembers)* arrayIncludes* CBRACKET;
+arrayIncludes       : AMP arrayMembers ;
+arrayMembers        : valueType (BAR valueType)* ebnfSuffix? ;
 
-// Substitution parameters
-objectMacro         : ID EQUALS membersDef SEMI;
-valueTypeMacro      : ID EQUALS nonRefValueType (BAR nonRefValueType)* SEMI;
+// Substitution parameters. A rule stands for a set of properties or for a type of value.  Alternatives that are just
+// an idref can be either: it depends on what they refer to.
+ruleDef             : defName EQUALS ruleAlt (BAR ruleAlt)* SEMI ;
+ruleAlt             : COMMA
+                    | member+
+                    | ruleValue
+                    |
+                    ;
+ruleValue           : nonRefValueType (DASH typeAtom)*
+                    | idref (DASH typeAtom)+
+                    ;
 
-builtinValueType    : JSON_STRING
+builtinValueType    : jsonType | ANY ;
+jsonType            : JSON_STRING
                     | JSON_NUMBER
                     | JSON_INT
                     | JSON_BOOL
                     | JSON_NULL
                     | JSON_ARRAY
                     | JSON_OBJECT
-                    | ANY
                     ;
-valueType  		    : idref                             // reference to objectDef, arrayDef or valueTypeMacro
+valueType  		    : (idref | nonRefValueType) (DASH typeAtom)* ;      // a type, except for others
+typeAtom            : idref                             // reference to objectDef, arrayDef or ruleDef
                     | nonRefValueType
                     ;
 nonRefValueType  	: LEXER_ID_REF                      // string / number / bool constraint
 					| STRING                            // fixed value string
+					| INT (RANGE INT?)?                 // fixed integer, or a range of them
+					| DOLLAR name                       // the value of another property of the object
 					| builtinValueType                  // builtin json type
 					| objectExpr                        // unnamed objectDef
 					| arrayExpr                         // unnamed arrayDef
@@ -78,9 +101,9 @@ ebnfSuffix          : QMARK
 
 
 // JSON string / number / bool / null constraints
-lexerRules          : TERMINALS lexerRuleSpec* ;
-lexerRuleSpec		: LEXER_ID COLON lexerRuleBlock SEMI ;
-lexerRuleBlock   	: lexerAltList (builtinValueType)? ;
+lexerRules          : lexerRuleSpec* ;
+lexerRuleSpec		: TERMINAL_DEF lexerRuleBlock SEMI ;
+lexerRuleBlock   	: lexerAltList jsonType? ;
 lexerAltList     	: lexerAlt (BAR lexerAlt)* ;
 lexerAlt         	: lexerElements | ;
 lexerElements    	: lexerElement+ ;
@@ -95,4 +118,3 @@ lexerAtom        	: lexerTerminal
 lexerTerminal       : LEXER_ID
 					| STRING
 					;
-

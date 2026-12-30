@@ -6,9 +6,9 @@ from pyjsg.parser_impl.jsg_valuetype_parser import JSGValueType, BELOW_314
 from tests.test_basics.parser import parse
 
 builtin_tests = [("@string", "jsg.String", "str", "None"),
-                 ("@number", "jsg.Number", "float", "None"),
-                 ("@int", "jsg.Integer", "int", "None"),
-                 ("@bool", "jsg.Boolean", "bool", "None"),
+                 ("@number", "jsg.JSONNumber", "float", "None"),
+                 ("@int", "jsg.JSONInteger", "int", "None"),
+                 ("@bool", "jsg.JSONBoolean", "bool", "None"),
                  ("@null", "jsg.JSGNull", "type(None)", "jsg.Empty"),
                  ("@array", "jsg.ArrayFactory('{name}', _CONTEXT, jsg.AnyType, 0, None)", "list", "None"),
                  ("@object", "jsg.ObjectFactory('{name}', _CONTEXT, jsg.Object)", "object", "None"),
@@ -60,7 +60,7 @@ def test_literals():
 
 
 def test_any():
-    t = cast(JSGValueType, parse("id = .;", "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse("id = .;", "ruleDef", JSGValueType))
     assert t.python_type() == "object"
     assert t.signature_type() == "jsg.AnyTypeFactory('{name}', _CONTEXT)"
     assert t.mt_value() == "jsg.Empty"
@@ -70,12 +70,12 @@ def test_any():
 
 
 def test_alternatives():
-    t = cast(JSGValueType, parse("id = ('x'|'y') ;", "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse("id = ('x'|'y') ;", "ruleDef", JSGValueType))
     assert t.signature_type() == "_Anon1"
     assert t.python_type() == "str"
     assert str(t) == "valueType: STRING: pattern: r'(x)|(y)'"
 
-    t = cast(JSGValueType, parse("id = (Aa | Bb | (Cc | Dd)) ;", "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse("id = (Aa | Bb | (Cc | Dd)) ;", "ruleDef", JSGValueType))
     assert t.signature_type() == "typing.Union[Undefined(Aa), Undefined(Bb), typing.Union[Undefined(Cc), Undefined(Dd)]]"
     if BELOW_314:
         assert t.python_type() == "typing.Union[Undefined(Aa), Undefined(Bb), typing.Union[Undefined(Cc), Undefined(Dd)]]"
@@ -85,7 +85,7 @@ def test_alternatives():
     assert str(t) == "valueType: (Undefined(Aa) | Undefined(Bb) | typing.Union[Undefined(Cc), Undefined(Dd)])"
     assert t.members_entries() == []
 
-    t = cast(JSGValueType, parse("id = (Aa | Bb | 'foo' | (Cc | Dd) | 'bar') ;", "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse("id = (Aa | Bb | 'foo' | (Cc | Dd) | 'bar') ;", "ruleDef", JSGValueType))
     assert t.signature_type() == ("typing.Union[_Anon1, Undefined(Aa), Undefined(Bb), "
                                    "typing.Union[Undefined(Cc), Undefined(Dd)]]")
     if BELOW_314:
@@ -99,7 +99,7 @@ def test_alternatives():
 
 
 def test_array():
-    t = cast(JSGValueType, parse('id = [.] ;', "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse('id = [.] ;', "ruleDef", JSGValueType))
     assert str(t) == 'valueType: arrayExpr: [valueType: builtinValueType: jsg.AnyType]'
     assert t.dependency_list() == []
     assert t.members_entries() == []
@@ -107,17 +107,17 @@ def test_array():
     assert t.signature_type() == "jsg.ArrayFactory('{name}', _CONTEXT, jsg.AnyTypeFactory('{name}', _CONTEXT), 0, None)"
     assert t.mt_value() == 'None'
 
-    t = cast(JSGValueType, parse('id = [@int | "AB*" +] ;', "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse('id = [@int | "AB*" +] ;', "ruleDef", JSGValueType))
     assert str(t) == ("valueType: arrayExpr: [(valueType: builtinValueType: "
                       "@int | valueType: STRING: pattern: r'AB\\*')+]")
     assert t.dependency_list() == ['_Anon1']
     assert t.members_entries() == []
     if BELOW_314:
         assert t.python_type() == 'list[typing.Union[int, str]]'
-        assert t.signature_type() == "jsg.ArrayFactory('{name}', _CONTEXT, typing.Union[jsg.Integer, _Anon1], 1, None)"
+        assert t.signature_type() == "jsg.ArrayFactory('{name}', _CONTEXT, typing.Union[jsg.JSONInteger, _Anon1], 1, None)"
     else:
         assert t.python_type() == 'list[int | str]'
-        assert t.signature_type() == "jsg.ArrayFactory('{name}', _CONTEXT, _Anon1 | jsg.Integer, 1, None)"
+        assert t.signature_type() == "jsg.ArrayFactory('{name}', _CONTEXT, _Anon1 | jsg.JSONInteger, 1, None)"
     assert t.mt_value() == 'None'
 
 
@@ -141,7 +141,7 @@ def test_lexeridref():
 
 
 def test_anon_typeid():
-    t = cast(JSGValueType, parse("{a: @int b: @string+}", "valueType", JSGValueType))
+    t = cast(JSGValueType, parse("{a: @int b: [@string+]}", "valueType", JSGValueType))
     assert str(t) == 'valueType: (anonymous: _Anon1): objectExpr: simple object'
     assert t.signature_type() == '_Anon1'
     assert t.python_type() == '_Anon1'
@@ -150,7 +150,7 @@ def test_anon_typeid():
 
 
 def test_objectmacro_opts():
-    t = cast(JSGValueType, parse("a = @string | KT | {} ;", "valueTypeMacro", JSGValueType))
+    t = cast(JSGValueType, parse("a = @string | KT | {} ;", "ruleDef", JSGValueType))
     assert str(t) == 'valueType: (jsg.String | KT | _Anon1)'
     assert t.signature_type() == 'typing.Union[jsg.String, KT, _Anon1]'
     if BELOW_314:
@@ -163,12 +163,12 @@ def test_objectmacro_opts():
 
 def test_objectmacro():
     t = cast(JSGObjectExpr, parse("stringFacet = (length minlength maxlength):"
-                                  "INTEGER pattern:STRING flags:STRING? ;", "objectMacro", JSGObjectExpr))
+                                  "INTEGER pattern:STRING flags:STRING? ;", "ruleDef", JSGObjectExpr))
     assert t.as_python('stringFacet').strip() == """class stringFacet(jsg.JSGObject):
     _reference_types = []
-    _members = {'length': INTEGER,
-                'minlength': INTEGER,
-                'maxlength': INTEGER,
+    _members = {'length': typing.Optional[INTEGER],
+                'minlength': typing.Optional[INTEGER],
+                'maxlength': typing.Optional[INTEGER],
                 'pattern': STRING,
                 'flags': typing.Optional[STRING]}
     _strict = True
@@ -189,7 +189,7 @@ def test_objectmacro():
     assert t.dependency_list() == ['INTEGER', 'STRING']
 
     t = cast(JSGObjectExpr, parse("stringFacet = (length minlength maxlength):INTEGER "
-                                  "pattern:STRING | flags:STRING? ;", "objectMacro", JSGObjectExpr))
+                                  "pattern:STRING | flags:STRING? ;", "ruleDef", JSGObjectExpr))
     assert t.as_python('stringFacet').strip() == """class stringFacet(jsg.JSGObject):
     _reference_types = [_Anon1_1_, _Anon1_2_]
     _members = {'length': typing.Optional[INTEGER],
@@ -215,10 +215,10 @@ def test_objectmacro():
                 raise ValueError(f"Unrecognized value type: {opts_}")"""
     assert t.dependency_list() == ['INTEGER', 'STRING', '_Anon1_1_', '_Anon1_2_']
 
-    t = cast(JSGObjectExpr, parse("x = a:@number | b:@null | ;", "objectMacro", JSGObjectExpr))
+    t = cast(JSGObjectExpr, parse("x = a:@number | b:@null | ;", "ruleDef", JSGObjectExpr))
     assert t.as_python('stringFacet').strip() == """class stringFacet(jsg.JSGObject):
     _reference_types = [_Anon1_1_, _Anon1_2_, _Anon1_3_]
-    _members = {'a': typing.Optional[jsg.Number],
+    _members = {'a': typing.Optional[jsg.JSONNumber],
                 'b': typing.Optional[jsg.JSGNull]}
     _strict = True
 

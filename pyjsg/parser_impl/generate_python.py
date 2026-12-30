@@ -3,7 +3,6 @@ import importlib.util
 import os
 from argparse import ArgumentParser
 
-import sys
 try:
     from antlr4 import CommonTokenStream
     from antlr4 import FileStream, InputStream
@@ -16,6 +15,9 @@ from pyjsg.parser.jsgParser import jsgParser
 
 from pyjsg.parser.jsgLexer import jsgLexer
 from pyjsg.parser_impl.jsg_doc_parser import JSGDocParser
+from pyjsg.parser_impl.jsg_assign import report
+from pyjsg.parser_impl.jsg_schema import JSGSchema, JSGSyntaxError
+from pyjsg.parser_impl.parser_utils import JSGUnsupported
 
 
 class ParseErrorListener(ErrorListener):
@@ -24,18 +26,6 @@ class ParseErrorListener(ErrorListener):
         self.n_errors = 0
 
     def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
-        self.n_errors += 1
-
-    def reportAmbiguity(self, recognizer, dfa, startIndex, stopIndex, exact, ambigAlts, configs):
-        print("*** Parsing ambiguity error", file=sys.stderr)
-        self.n_errors += 1
-
-    def reportAttemptingFullContext(self, recognizer, dfa, startIndex, stopIndex, conflictingAlts, configs):
-        print("*** Parsing full context error", file=sys.stderr)
-        self.n_errors += 1
-
-    def reportContextSensitivity(self, recognizer, dfa, startIndex, stopIndex, prediction, configs):
-        print("*** Context sensitivity error", file=sys.stderr)
         self.n_errors += 1
 
 
@@ -48,9 +38,9 @@ def do_parse(infilename: str, outfilename: str, verbose: bool, header: bool) -> 
     :param header: output header flag
     :return: true if success
     """
-    python = parse(FileStream(infilename, encoding="utf-8"), infilename, emit_header=header)
+    python = parse(FileStream(infilename, encoding="utf-8"), infilename, emit_header=header, url=infilename)
     if python is not None:
-        with open(outfilename, 'w') as outfile:
+        with open(outfilename, 'w', encoding='utf-8') as outfile:
             outfile.write(python)
         if verbose:
             print("Output written to {}".format(outfilename))
@@ -58,12 +48,13 @@ def do_parse(infilename: str, outfilename: str, verbose: bool, header: bool) -> 
     return False
 
 
-def parse(input_: str | FileStream, source: str, emit_header: bool=True) -> str | None:
+def parse(input_: str | FileStream, source: str, emit_header: bool=True, url: str | None = None) -> str | None:
     """Parse the text in infile and save the results in outfile
 
     :param input_: string or stream to parse
     :param source: source name for python file header
     :param emit_header: True means include header in python file
+    :param url: URL or path of the grammar, which .IMPORTs are relative to.  Default: the current directory
     :return: python text if successful
     """
 
@@ -86,15 +77,22 @@ def parse(input_: str | FileStream, source: str, emit_header: bool=True) -> str 
         return None
 
     # Step 3: Transform the results the results
+    imports = any(d.importDirective() for d in parse_tree.directive())
+    schema = JSGSchema(str(input_), url) if imports else None
     parser = JSGDocParser()
-    parser.visit(parse_tree)
+    parser.visitDoc(parse_tree, list(schema.elements.values()) if schema else None)
 
     if parser.undefined_tokens():
+        for literal in ('true', 'false', 'null'):
+            if literal in parser.undefined_tokens():
+                raise JSGUnsupported(f"the constant {literal}")
         for tkn in parser.undefined_tokens():
             print("Undefined token: " + tkn)
         return None
 
-    return parser.as_python(source, emit_header=emit_header)
+    python = parser.as_python(source, emit_header=emit_header)
+    report(schema or JSGSchema(str(input_), url))
+    return python
 
 
 def genargs() -> ArgumentParser:
@@ -130,7 +128,12 @@ def generate(argv: list[str] | None = None) -> int:
     file_base = str(os.path.basename(opts.infile.rsplit('.', 1)[0]))
     if not opts.outfile:
         opts.outfile = os.path.join(os.path.dirname(opts.infile), file_base + ".py")
-    if do_parse(opts.infile, opts.outfile, opts.verbose, opts.noheader):
+    try:
+        parsed = do_parse(opts.infile, opts.outfile, opts.verbose, opts.noheader)
+    except (JSGSyntaxError, JSGUnsupported, OSError) as e:
+        print(e)
+        parsed = False
+    if parsed:
         if opts.evaluate:
             evaluate("generate_python_namespace", opts.outfile, opts.verbose)               # Don't pollute namespace
         return 0

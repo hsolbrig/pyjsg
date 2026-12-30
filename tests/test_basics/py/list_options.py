@@ -6,7 +6,7 @@ _CONTEXT = jsg.JSGContext()
 _CONTEXT.TYPE_EXCEPTIONS.append("list_eval")
 
 
-class INT(jsg.JSGString):
+class INT(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]')
 
 

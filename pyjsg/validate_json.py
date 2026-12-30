@@ -6,8 +6,10 @@ from typing import cast, TextIO, NamedTuple
 
 import requests
 
+from pyjsg.jsglib.jsg_validateable import JSGValidateable
 from pyjsg.jsglib.loader import loads, Logger, is_valid
 from pyjsg.parser_impl.generate_python import parse
+from pyjsg.parser_impl.jsg_load import load
 
 
 class ValidationResult(NamedTuple):
@@ -30,10 +32,11 @@ class JSGPython:
         :param print_python: True means print Python to stdout
         """
         if jsg is not None:
-            self.schema = self._to_string(jsg) if not self._is_jsg(jsg) else jsg
+            # url is where it was in the end, if there were redirects: .IMPORTs are relative to that
+            url, self.schema = (None, jsg) if self._is_jsg(jsg) else load(jsg, None)
         else:
             self.schema = None
-        self.python = parse(self.schema, self.__class__.__name__) if self.schema else self._to_string(python)
+        self.python = parse(self.schema, self.__class__.__name__, url=url) if self.schema else self._to_string(python)
         if print_python:
             print(self.python)
         self.json_obj = None
@@ -77,6 +80,8 @@ class JSGPython:
             self.json_obj = loads(json, self.module)
         except ValueError as v:
             return ValidationResult(False, str(v), name, None)
+        if not isinstance(self.json_obj, JSGValidateable):
+            return ValidationResult(False, f"Expected an object, got {json.strip()[:40]}", name, None)
         logfile = StringIO()
         logger = Logger(cast(TextIO, logfile))      # cast because of bug in ide
         if not is_valid(self.json_obj, logger):

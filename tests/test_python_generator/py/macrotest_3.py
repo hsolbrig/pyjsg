@@ -9,11 +9,11 @@ _CONTEXT = jsg.JSGContext()
 _CONTEXT.TYPE_EXCEPTIONS.append("Shape")
 
 
-class IRIREF(jsg.JSGString):
+class IRIREF(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[A-Z]+')
 
 
-class BNODE(jsg.JSGString):
+class BNODE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'_:[A-Z]+')
 
 
