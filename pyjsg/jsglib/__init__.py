@@ -1,7 +1,8 @@
 import sys
 
 from .conformance import conforms
-from .jsg_strings import JSGPattern, JSGString, Boolean, Integer, Number, String, JSGPatternedValMeta
+from .jsg_strings import JSGPattern, JSGString, JSGText, Boolean, Integer, Number, String, JSGPatternedValMeta, \
+    JSONBoolean, JSONInteger, JSONNumber
 from .jsg_anytype import AnyType, AnyTypeFactory
 from .jsg_array import JSGArray,ArrayFactory
 from .jsg_object import JSGObject, Object, ObjectFactory

@@ -23,11 +23,11 @@ _CONTEXT.TYPE_EXCEPTIONS.append("expr")
 _CONTEXT.TYPE_EXCEPTIONS.append("single")
 
 
-class XX(jsg.JSGString):
+class XX(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]')
 
 
-class YY(jsg.JSGString):
+class YY(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]')
 
 

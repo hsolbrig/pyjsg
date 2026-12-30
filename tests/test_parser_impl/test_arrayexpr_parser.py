@@ -24,7 +24,7 @@ def test_basics():
           ('arrayExpr: [valueType: builtinValueType: @int]',
            'list[int]',
            [],
-           "jsg.ArrayFactory('{name}', _CONTEXT, jsg.Integer, 0, None)",
+           "jsg.ArrayFactory('{name}', _CONTEXT, jsg.JSONInteger, 0, None)",
            'None',
            [])
           )

@@ -1,9 +1,16 @@
 import ast
+import json
 import keyword
 from collections import OrderedDict
 from collections.abc import Iterable
 
 from pyjsg.parser.jsgParser import ParserRuleContext
+
+
+class JSGUnsupported(NotImplementedError):
+    """ Raised for JSG that has no equivalent in the generated Python classes """
+    def __init__(self, construct: str) -> None:
+        super().__init__(f"Python classes can't represent {construct}. pyjsg.validator can validate it.")
 
 
 def t(n: int=1) -> str:
@@ -110,3 +117,14 @@ def esc_kw(token: str) -> str:
     :return: token with '_' suffixed if it is a keyword
     """
     return token + '_' if keyword.iskeyword(token) else token
+
+
+def quoted(text: str) -> str:
+    """ A Python literal in double quotes """
+    return json.dumps(text, ensure_ascii=False)
+
+
+def raw_literal(pattern: str) -> str:
+    """ A regular expression as a Python literal: raw if possible, for the sake of legibility """
+    trailing = len(pattern) - len(pattern.rstrip('\\'))
+    return repr(pattern) if trailing % 2 or any(c in pattern for c in "'\r\n\0") else f"r'{pattern}'"

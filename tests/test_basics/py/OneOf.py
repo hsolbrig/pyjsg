@@ -8,20 +8,20 @@ _CONTEXT.TYPE_EXCEPTIONS.append("TripleConstraint")
 _CONTEXT.TYPE_EXCEPTIONS.append("OneOf")
 
 
-class _Anon1(jsg.JSGString):
+class _Anon1(jsg.String):
     pattern = jsg.JSGPattern(r'unbounded')
 
 
 class IRI(jsg.String):
-    pattern = jsg.JSGPattern(r'')
+    pattern = jsg.String.pattern
 
 
 class BNODE(jsg.String):
-    pattern = jsg.JSGPattern(r'')
+    pattern = jsg.String.pattern
 
 
 class INTEGER(jsg.String):
-    pattern = jsg.JSGPattern(r'')
+    pattern = jsg.String.pattern
 
 
 class EachOf(jsg.JSGObject):

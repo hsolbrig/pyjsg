@@ -16,14 +16,14 @@ class JSGBuiltinValueType(jsgParserVisitor, PythonGeneratorElement):
     parserTypeToImplClass: dict[str, TypeInfo] = \
         {"@string": TypeInfo("jsg.String", "jsg.String", str, "None"),
          "@object": TypeInfo("jsg.ObjectFactory('{name}', _CONTEXT, jsg.Object)", "jsg.JSGObject", object, "None"),
-         "@int": TypeInfo("jsg.Integer", "jsg.Integer", int, "None"),
-         "@number": TypeInfo("jsg.Number", "jsg.Number", float, "None"),
+         "@int": TypeInfo("jsg.JSONInteger", "jsg.JSONInteger", int, "None"),
+         "@number": TypeInfo("jsg.JSONNumber", "jsg.JSONNumber", float, "None"),
          "@null": TypeInfo("jsg.JSGNull", "jsg.JSGNull", type(None), "jsg.Empty"),
          "@array": TypeInfo("jsg.ArrayFactory('{name}', _CONTEXT, jsg.AnyType, 0, None)", "jsg.JSGArray", list, "None"),
-         "@bool": TypeInfo("jsg.Boolean", "jsg.Boolean", bool, "None"),
+         "@bool": TypeInfo("jsg.JSONBoolean", "jsg.JSONBoolean", bool, "None"),
          ".": TypeInfo("jsg.AnyTypeFactory('{name}', _CONTEXT)", "jsg.AnyType", object, "jsg.Empty")}
 
-    def __init__(self, context: JSGDocContext, ctx: jsgParser.BuiltinValueTypeContext | None = None):
+    def __init__(self, context: JSGDocContext, ctx: jsgParser.BuiltinValueTypeContext | jsgParser.JsonTypeContext | None = None):
         self._context = context
         self._value_type_text: str | None = None
         self._typeinfo: JSGBuiltinValueType.TypeInfo = None
@@ -57,6 +57,11 @@ class JSGBuiltinValueType(jsgParserVisitor, PythonGeneratorElement):
     #   Visitors
     # ***************
     def visitBuiltinValueType(self, ctx: jsgParser.BuiltinValueTypeContext):
-        """ valueTypeExpr: JSON_STRING | JSON_NUMBER | JSON_INT | JSON_BOOL | JSON_NULL | JSON_ARRAY | JSON_OBJECT """
+        """ builtinValueType: jsonType | ANY """
+        self._value_type_text = ctx.getText()
+        self._typeinfo = self.parserTypeToImplClass[self._value_type_text]
+
+    def visitJsonType(self, ctx: jsgParser.JsonTypeContext):
+        """ jsonType: JSON_STRING | JSON_NUMBER | JSON_INT | JSON_BOOL | JSON_NULL | JSON_ARRAY | JSON_OBJECT """
         self._value_type_text = ctx.getText()
         self._typeinfo = self.parserTypeToImplClass[self._value_type_text]

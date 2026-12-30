@@ -3,7 +3,7 @@ stringFacet      = (length minlength maxlength):INTEGER?  pattern:STRING flags:S
 numericFacet     = (mininclusive minexclusive maxinclusive maxexclusive):DOUBLE?
                    (totaldigits fractiondigits):INTEGER? ;
 
-labeledNodeConstraint   { first:INTEGER? xsFacet* last:STRING+}
+labeledNodeConstraint   { first:INTEGER? xsFacet* last:[STRING+]}
 
 @terminals
 INTEGER : [0-9]* ;

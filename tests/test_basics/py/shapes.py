@@ -12,7 +12,7 @@ _CONTEXT.TYPE_EXCEPTIONS.append("ShapeAnd")
 _CONTEXT.TYPE_EXCEPTIONS.append("ShapeNot")
 
 
-class _Anon1(jsg.JSGString):
+class _Anon1(jsg.String):
     pattern = jsg.JSGPattern(r'ShapeNot')
 
 

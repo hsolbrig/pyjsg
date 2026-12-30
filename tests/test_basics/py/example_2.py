@@ -9,7 +9,7 @@ _CONTEXT.TYPE_EXCEPTIONS.append("doc")
 class doc(jsg.JSGObject):
     _reference_types = []
     _members = {'street': jsg.String,
-                'no': jsg.Integer}
+                'no': jsg.JSONInteger}
     _strict = True
 
     def __init__(self,

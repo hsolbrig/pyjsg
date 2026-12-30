@@ -2,7 +2,7 @@ import tests.test_python_generator.py.list as doc
 
 
 def test_list(do_python_generator_test):
-    jsg = 'l {e:@string*}'
+    jsg = 'l {e:[@string*]}'
     test_cases = [
         '{"e": []}',
         '{"e": ["abc"]}'
@@ -10,7 +10,7 @@ def test_list(do_python_generator_test):
     do_python_generator_test(jsg, 'list', doc, test_cases, {})
 
     import tests.test_python_generator.py.list_2 as doc2
-    jsg2 = 'l {e:@string+}'
+    jsg2 = 'l {e:[@string+]}'
     test_cases2 = [
         '{"e": ["abc"]}'
     ]

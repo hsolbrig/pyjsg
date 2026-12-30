@@ -11,7 +11,7 @@ from pyjsg.parser_impl.jsg_lexerruleblock_parser import JSGLexerRuleBlock
 from tests.test_basics.parser import parse
 
 # Force the needed imports
-_x = isinstance(1, (jsg.JSGPattern, jsg.JSGString, jsg.String, jsg.Number, Double, jsg.Boolean, jsg.Integer,
+_x = isinstance(1, (jsg.JSGPattern, jsg.JSGString, jsg.String, jsg.JSONNumber, Double, jsg.JSONBoolean, jsg.JSONInteger,
                     pyjsg.jsglib.jsg_null.JSGNull, jsg.JSGArray, JsonObj))
 
 
@@ -86,57 +86,57 @@ s23 = "pattern: r'[0]|([1-9][0-9]*)'"
 
 
 if sys.version_info < (3, 7):
-    r1 = r'''class IRI(jsg.JSGString):
+    r1 = r'''class IRI(jsg.JSGText):
     pattern = jsg.JSGPattern(r'(({PN_CHARS})|\.|\:|\/|\\|\#|\@|\%|\&|({UCHAR}))*'.format(PN_CHARS=PN_CHARS.pattern, UCHAR=UCHAR.pattern))'''
-    r2 = '''class BNODE(jsg.JSGString):
+    r2 = '''class BNODE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'_\:(({PN_CHARS_U})|[0-9])((({PN_CHARS})|\.)*({PN_CHARS}))?'.format(PN_CHARS=PN_CHARS.pattern, PN_CHARS_U=PN_CHARS_U.pattern))'''
 else:
-    r1 = r'''class IRI(jsg.JSGString):
+    r1 = r'''class IRI(jsg.JSGText):
     pattern = jsg.JSGPattern(r'(({PN_CHARS})|\.|:|/|\\|\#|@|%|\&|({UCHAR}))*'.format(PN_CHARS=PN_CHARS.pattern, UCHAR=UCHAR.pattern))'''
-    r2 = '''class BNODE(jsg.JSGString):
+    r2 = '''class BNODE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'_:(({PN_CHARS_U})|[0-9])((({PN_CHARS})|\.)*({PN_CHARS}))?'.format(PN_CHARS=PN_CHARS.pattern, PN_CHARS_U=PN_CHARS_U.pattern))'''
 
-r3 = '''class BOOL(jsg.JSGString):
+r3 = '''class BOOL(jsg.JSGText):
     pattern = jsg.JSGPattern(r'true|false')'''
-r4 = '''class INTEGER(jsg.JSGString):
+r4 = '''class INTEGER(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[+-]?[0-9]+')'''
-r5 = '''class DECIMAL(jsg.JSGString):
+r5 = '''class DECIMAL(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[+-]?[0-9]*\.[0-9]+')'''
-r6 = '''class DOUBLE(jsg.JSGString):
+r6 = '''class DOUBLE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[+-]?([0-9]+\.[0-9]*({EXPONENT})|\.[0-9]+({EXPONENT})|[0-9]+({EXPONENT}))'.format(EXPONENT=EXPONENT.pattern))'''
-r7 = '''class STRING(jsg.JSGString):
+r7 = '''class STRING(jsg.JSGText):
     pattern = jsg.JSGPattern(r'.*')'''
-r8 = '''class PN_PREFIX(jsg.JSGString):
+r8 = '''class PN_PREFIX(jsg.JSGText):
     pattern = jsg.JSGPattern(r'({PN_CHARS_BASE})((({PN_CHARS})|\.)*({PN_CHARS}))?'.format(PN_CHARS=PN_CHARS.pattern, PN_CHARS_BASE=PN_CHARS_BASE.pattern))'''
-r9 = '''class PN_CHARS_BASE(jsg.JSGString):
+r9 = '''class PN_CHARS_BASE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[A-Z]|[a-z]|[À-Ö]|[Ø-ö]|[ø-˿]|[Ͱ-ͽ]|[Ϳ-῿]|[‌-‍]|[⁰-↏]|[Ⰰ-⿯]|[、-퟿]|[豈-﷏]|[ﷰ-�]|[က0-F]')'''
 if sys.version_info < (3, 7):
-    r10 = '''class PN_CHARS(jsg.JSGString):
+    r10 = '''class PN_CHARS(jsg.JSGText):
     pattern = jsg.JSGPattern(r'({PN_CHARS_U})|\-|[0-9]|\·|[̀-ͯ]|[‿-⁀]'.format(PN_CHARS_U=PN_CHARS_U.pattern))'''
 else:
-    r10 = '''class PN_CHARS(jsg.JSGString):
+    r10 = '''class PN_CHARS(jsg.JSGText):
     pattern = jsg.JSGPattern(r'({PN_CHARS_U})|\-|[0-9]|·|[̀-ͯ]|[‿-⁀]'.format(PN_CHARS_U=PN_CHARS_U.pattern))'''
-r11 = '''class PN_CHARS_U(jsg.JSGString):
+r11 = '''class PN_CHARS_U(jsg.JSGText):
     pattern = jsg.JSGPattern(r'({PN_CHARS_BASE})|_'.format(PN_CHARS_BASE=PN_CHARS_BASE.pattern))'''
-r12 = '''class UCHAR(jsg.JSGString):
+r12 = '''class UCHAR(jsg.JSGText):
     pattern = jsg.JSGPattern(r'\\\\u({HEX})({HEX})({HEX})({HEX})|\\\\U({HEX})({HEX})({HEX})({HEX})({HEX})({HEX})({HEX})({HEX})'.format(HEX=HEX.pattern))'''
-r13 = '''class HEX(jsg.JSGString):
+r13 = '''class HEX(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]|[A-F]|[a-f]')'''
-r14 = '''class EXPONENT(jsg.JSGString):
+r14 = '''class EXPONENT(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[eE][+-]?[0-9]+')'''
 if sys.version_info < (3, 7):
-    r15 = '''class LANGTAG(jsg.JSGString):
+    r15 = '''class LANGTAG(jsg.JSGText):
     pattern = jsg.JSGPattern(r'\@[a-zA-Z]+(\-[a-zA-Z0-9]+)*')'''
 else:
-    r15 = '''class LANGTAG(jsg.JSGString):
+    r15 = '''class LANGTAG(jsg.JSGText):
     pattern = jsg.JSGPattern(r'@[a-zA-Z]+(\-[a-zA-Z0-9]+)*')'''
 r16 = '''class STR_(jsg.String):
     pattern = jsg.JSGPattern(r'.*')'''
-r17 = '''class NUMBER_(jsg.Number):
+r17 = '''class NUMBER_(jsg.JSONNumber):
     pattern = jsg.JSGPattern(r'.*')'''
-r18 = '''class INT_(jsg.Integer):
+r18 = '''class INT_(jsg.JSONInteger):
     pattern = jsg.JSGPattern(r'.*')'''
-r19 = '''class BOOL_(jsg.Boolean):
+r19 = '''class BOOL_(jsg.JSONBoolean):
     pattern = jsg.JSGPattern(r'.*')'''
 r20 = '''class NULL_(jsg.JSGNull):
     pattern = jsg.JSGPattern(r'.*')'''
@@ -144,7 +144,7 @@ r21 = '''class ARRAY_(Array):
     pattern = jsg.JSGPattern(r'.*')'''
 r22 = '''class OBJECT_(JsonObj):
     pattern = jsg.JSGPattern(r'.*')'''
-r23 = '''class POS_INT(jsg.Integer):
+r23 = '''class POS_INT(jsg.JSONInteger):
     pattern = jsg.JSGPattern(r'[0]|([1-9][0-9]*)')'''
 
 

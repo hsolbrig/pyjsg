@@ -16,6 +16,7 @@ def parse(text: str, production_rule: str, listener) -> jsgParserVisitor | None:
     error_listener = ParseErrorListener()
     lexer = jsgLexer(InputStream(text))
     lexer.addErrorListener(error_listener)
+    lexer.depth = int(production_rule == "pairDef")        # the braces around it are missing
     tokens = CommonTokenStream(lexer)
     tokens.fill()
     if error_listener.n_errors:

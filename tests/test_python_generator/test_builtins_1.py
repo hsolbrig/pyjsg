@@ -4,10 +4,10 @@ from pyjsg.validate_json import JSGPython
 def test_name_valuetype():
     x = JSGPython('''doc {
         last_name : @string,       # exactly one last name of type string
-        "first name" : @string+      # array or one or more first names
+        "first name" : [@string+]      # array or one or more first names
         age : @int?,               # optional age of type int
-        weight : @number*,         # array of zero or more weights
-        rating : @int{2,},         # at least two ratings
+        weight : [@number*],         # array of zero or more weights
+        rating : [@int{2,}],         # at least two ratings
         spin: [@bool{0, 2}]?
     }
     ''', print_python=False)

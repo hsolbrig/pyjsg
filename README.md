@@ -86,6 +86,19 @@ class doc(jsg.JSGObject):
         super().__init__(self._context, **_kwargs)</pre></td></tr>
 </tbody></table>
 
+## Validating JSON
+`pyjsg.validator` interprets a grammar and covers all of JSG:
+```bash
+> python -m pyjsg.validator schema.jsg data.json ...
+```
+```python
+from pyjsg.validator import JSGValidator
+errors = JSGValidator.from_file("schema.jsg").validate({"street": "Elm"})     # [] if it conforms
+```
+The schema can be a path or a `file:`, `http:` or `https:` URL, here and in `pyjsg.validate_json`.
+
+The Python classes are for working with the data. `JSGPython.conforms` in `pyjsg.validate_json` checks JSON by loading it into them. It is more lenient: for example, it accepts array members that lack required properties. The classes can't represent some constructs, in which case generating them raises `JSGUnsupported`: `NAME->TYPE` among other properties, groups of properties in parentheses, sequences and `&` in arrays, exclusions, `$name`, numeric constants and ranges, `true`, `false` and `null`.
+
 ## Usage
 * Requires Python 3.x -- has been tested through Python 3.6.1.  (This module depends on some of the internal features of the [Python typing library](https://docs.python.org/3/library/typing.html), which is still under active development -- be careful upgrading to newer versions without first running the unit tests.)
 ```bash

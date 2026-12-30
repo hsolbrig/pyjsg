@@ -119,12 +119,14 @@ class JSGDocContext:
         return typ.python_type()
 
     def signature_type(self, tkn: str) -> str:
+        from pyjsg.parser_impl.jsg_lexerruleblock_parser import JSGLexerRuleBlock
         from pyjsg.parser_impl.jsg_objectexpr_parser import JSGObjectExpr
 
         typ = self.reference(tkn)
         if tkn in self.forward_refs and isinstance(typ, JSGObjectExpr):
             return self.forward_refs[tkn]
-        return typ.signature_type()
+        # The name of a terminal can be an ID as well as a LEXER_ID_REF.  Both refer to the class.
+        return tkn if isinstance(typ, JSGLexerRuleBlock) else typ.signature_type()
 
     def reference_type(self, tkn: str) -> str:
         if tkn in self.forward_refs:

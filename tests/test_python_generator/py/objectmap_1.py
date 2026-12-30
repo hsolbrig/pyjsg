@@ -13,7 +13,7 @@ _CONTEXT.TYPE_EXCEPTIONS.append("Person")
 class Person(jsg.JSGObject):
     _reference_types = []
     _members = {'name': jsg.String,
-                'age': typing.Optional[jsg.Integer]}
+                'age': typing.Optional[jsg.JSONInteger]}
     _strict = True
 
     def __init__(self,

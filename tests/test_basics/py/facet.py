@@ -9,19 +9,19 @@ _CONTEXT.TYPE_EXCEPTIONS.append("xsFacet")
 _CONTEXT.TYPE_EXCEPTIONS.append("labeledNodeConstraint")
 
 
-class INTEGER(jsg.JSGString):
+class INTEGER(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class DECIMAL(jsg.JSGString):
+class DECIMAL(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class DOUBLE(jsg.JSGString):
+class DOUBLE(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[0-9]*')
 
 
-class STRING(jsg.JSGString):
+class STRING(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[A-Z]*')
 
 
@@ -124,17 +124,17 @@ class xsFacet(jsg.JSGObject):
 class labeledNodeConstraint(jsg.JSGObject):
     _reference_types = [xsFacet]
     _members = {'first': typing.Optional[INTEGER],
-                'length': jsg.ArrayFactory('length', _CONTEXT, typing.Optional[INTEGER], 0, None),
-                'minlength': jsg.ArrayFactory('minlength', _CONTEXT, typing.Optional[INTEGER], 0, None),
-                'maxlength': jsg.ArrayFactory('maxlength', _CONTEXT, typing.Optional[INTEGER], 0, None),
-                'pattern': jsg.ArrayFactory('pattern', _CONTEXT, STRING, 0, None),
-                'flags': jsg.ArrayFactory('flags', _CONTEXT, typing.Optional[STRING], 0, None),
-                'mininclusive': jsg.ArrayFactory('mininclusive', _CONTEXT, typing.Optional[DOUBLE], 0, None),
-                'minexclusive': jsg.ArrayFactory('minexclusive', _CONTEXT, typing.Optional[DOUBLE], 0, None),
-                'maxinclusive': jsg.ArrayFactory('maxinclusive', _CONTEXT, typing.Optional[DOUBLE], 0, None),
-                'maxexclusive': jsg.ArrayFactory('maxexclusive', _CONTEXT, typing.Optional[DOUBLE], 0, None),
-                'totaldigits': jsg.ArrayFactory('totaldigits', _CONTEXT, typing.Optional[INTEGER], 0, None),
-                'fractiondigits': jsg.ArrayFactory('fractiondigits', _CONTEXT, typing.Optional[INTEGER], 0, None),
+                'length': typing.Optional[INTEGER],
+                'minlength': typing.Optional[INTEGER],
+                'maxlength': typing.Optional[INTEGER],
+                'pattern': typing.Optional[STRING],
+                'flags': typing.Optional[STRING],
+                'mininclusive': typing.Optional[DOUBLE],
+                'minexclusive': typing.Optional[DOUBLE],
+                'maxinclusive': typing.Optional[DOUBLE],
+                'maxexclusive': typing.Optional[DOUBLE],
+                'totaldigits': typing.Optional[INTEGER],
+                'fractiondigits': typing.Optional[INTEGER],
                 'last': jsg.ArrayFactory('last', _CONTEXT, STRING, 1, None)}
     _strict = True
 

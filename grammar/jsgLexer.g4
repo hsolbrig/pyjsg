@@ -1,5 +1,17 @@
 lexer grammar jsgLexer;
 
+@members {
+depth = 0           # how many braces are open
+in_rule = False     # between the = and the ; of a rule
+
+def starts_terminal(self):
+    """ Outside of objects and rules, "NAME :" starts a terminal. Elsewhere, it is a property. """
+    return self.depth == 0 and not self.in_rule
+}
+
+// The body of a terminal has tokens of its own, up to its semicolon
+TERMINAL_DEF                 : [a-zA-Z_] [a-zA-Z_0-9]* [ \t\r\n]* ':' {self.starts_terminal()}? -> pushMode(LEXER) ;
+
 // A LEXER_ID consists of a cap letter followed by one or more caps digits and underscore
 LEXER_ID_REF                 : LEXER_ID_START_CHAR LEXER_ID_CHAR+ ;
 fragment LEXER_ID_START_CHAR : [A-Z] ;
@@ -15,15 +27,20 @@ fragment ID_CHAR	    : ID_START_CHAR | [\u00B7] | [\u0300-\u036F] | [\u203F-\u20
 fragment ANY_CHAR       : ID_CHAR | LEXER_ID_CHAR ;
 
 
-STRING      : '"' (~["] | '\\"')+ '"'
-            | '\'' (~['] | '\u005c\u0039')+ '\'' ;
+STRING      : '"' ~["]* '"'
+            | '\'' ~[']* '\'' ;
 
 INT         : [0-9]+ ;
 ANY         : '.' ;
+RANGE       : '..' ;
+ELLIPSIS    : '...' ;
+AMP         : '&' ;
+DOLLAR      : '$' ;
 
-TERMINALS   : '@terminals' -> mode(LEXER) ;
-TYPE        : '.TYPE' ;
-IGNORE      : '.IGNORE' ;
+TERMINALS   : '@terminals' -> skip ;            // optional, and has no effect
+TYPE        : '.' [Tt][Yy][Pp][Ee] ;
+IGNORE      : '.' [Ii][Gg][Nn][Oo][Rr][Ee] ;
+IMPORT      : '.' [Ii][Mm][Pp][Oo][Rr][Tt] ;
 MAPSTO      : '->' ;
 
 JSON_STRING : '@string' ;
@@ -37,10 +54,10 @@ JSON_OBJECT : '@object' ;
 
 OBRACKET: '[' ;
 CBRACKET: ']' ;
-SEMI    : ';' ;
+SEMI    : ';' {self.in_rule = False} ;
 DASH    : '-' ;
-OBRACE  : '{' ;
-CBRACE  : '}' ;
+OBRACE  : '{' {self.depth += 1} ;
+CBRACE  : '}' {self.depth -= 1} ;
 COMMA   : ',' ;
 STAR    : '*' ;
 QMARK   : '?' ;
@@ -49,18 +66,16 @@ OPREN   : '(' ;
 CPREN   : ')' ;
 BAR     : '|' ;
 COLON   : ':' ;
-EQUALS  : '=' ;
+EQUALS  : '=' {self.in_rule = True} ;
 
 
 PASS		: [ \t\r\n]+ -> skip;
-COMMENT		: '#' ~[\r\n]* -> skip;
+COMMENT		: ('#' | '//') ~[\r\n]* -> skip;
 
 
 mode LEXER ;
 
-LEXER_ID                     : LEXER_ID_S_CHAR LEXER_ID_C+ ;
-fragment LEXER_ID_S_CHAR     : [A-Z] ;
-fragment LEXER_ID_C          : LEXER_ID_START_CHAR | [0-9_] ;
+LEXER_ID                     : [a-zA-Z_] [a-zA-Z_0-9]* ;
 
 LEXER_JSON_STRING : '@string' -> type(JSON_STRING);
 LEXER_JSON_NUMBER : '@number' -> type(JSON_NUMBER);
@@ -70,7 +85,7 @@ LEXER_JSON_NULL   : '@null'   -> type(JSON_NULL);
 LEXER_JSON_ARRAY  : '@array'  -> type(JSON_ARRAY);
 LEXER_JSON_OBJECT : '@object' -> type(JSON_OBJECT);
 
-LEXER_SEMI    : ';' -> type(SEMI);
+LEXER_SEMI    : ';' -> type(SEMI), popMode;
 LEXER_DASH    : '-' -> type(DASH);
 LEXER_OBRACE  : '{' -> type(OBRACE);
 LEXER_CBRACE  : '}' -> type(CBRACE);
@@ -83,12 +98,12 @@ LEXER_CPREN   : ')' -> type(CPREN);
 LEXER_COLON   : ':' -> type(COLON);
 LEXER_BAR     : '|' -> type(BAR);
 
-LEXER_STRING    : ('"' (~["] | '\\"')+ '"'
-                | '\'' (~['] | '\u005c\u0039')+ '\'') -> type(STRING) ;
+LEXER_STRING    : ('"' ~["]* '"'
+                | '\'' ~[']* '\'') -> type(STRING) ;
 LEXER_ANY       : '.' -> type(ANY);
-LEXER_CHAR_SET  : '['  (~[\]] | '\\]')+ ']';
+LEXER_CHAR_SET  : '['  (~[\\\]] | '\\' .)* ']';
 LEXER_INT       : [0-9]+ -> type(INT);
 
 
 LEXER_PASS		: [ \t\r\n]+ -> skip;
-LEXER_COMMENT	: '#' ~[\r\n]* -> skip;
+LEXER_COMMENT	: ('#' | '//') ~[\r\n]* -> skip;

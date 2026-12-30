@@ -6,7 +6,7 @@ _CONTEXT = jsg.JSGContext()
 _CONTEXT.TYPE_EXCEPTIONS.append("doc")
 
 
-class _Anon1(jsg.JSGString):
+class _Anon1(jsg.String):
     pattern = jsg.JSGPattern(r'ready')
 
 

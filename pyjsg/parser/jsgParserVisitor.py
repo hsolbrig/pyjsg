@@ -14,6 +14,11 @@ class jsgParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by jsgParser#directive.
+    def visitDirective(self, ctx:jsgParser.DirectiveContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by jsgParser#typeDirective.
     def visitTypeDirective(self, ctx:jsgParser.TypeDirectiveContext):
         return self.visitChildren(ctx)
@@ -29,8 +34,18 @@ class jsgParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by jsgParser#importDirective.
+    def visitImportDirective(self, ctx:jsgParser.ImportDirectiveContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by jsgParser#grammarElt.
     def visitGrammarElt(self, ctx:jsgParser.GrammarEltContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by jsgParser#defName.
+    def visitDefName(self, ctx:jsgParser.DefNameContext):
         return self.visitChildren(ctx)
 
 
@@ -69,6 +84,16 @@ class jsgParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by jsgParser#propertyDef.
+    def visitPropertyDef(self, ctx:jsgParser.PropertyDefContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by jsgParser#propertyGroup.
+    def visitPropertyGroup(self, ctx:jsgParser.PropertyGroupContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by jsgParser#name.
     def visitName(self, ctx:jsgParser.NameContext):
         return self.visitChildren(ctx)
@@ -84,13 +109,28 @@ class jsgParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by jsgParser#objectMacro.
-    def visitObjectMacro(self, ctx:jsgParser.ObjectMacroContext):
+    # Visit a parse tree produced by jsgParser#arrayIncludes.
+    def visitArrayIncludes(self, ctx:jsgParser.ArrayIncludesContext):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by jsgParser#valueTypeMacro.
-    def visitValueTypeMacro(self, ctx:jsgParser.ValueTypeMacroContext):
+    # Visit a parse tree produced by jsgParser#arrayMembers.
+    def visitArrayMembers(self, ctx:jsgParser.ArrayMembersContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by jsgParser#ruleDef.
+    def visitRuleDef(self, ctx:jsgParser.RuleDefContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by jsgParser#ruleAlt.
+    def visitRuleAlt(self, ctx:jsgParser.RuleAltContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by jsgParser#ruleValue.
+    def visitRuleValue(self, ctx:jsgParser.RuleValueContext):
         return self.visitChildren(ctx)
 
 
@@ -99,8 +139,18 @@ class jsgParserVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by jsgParser#jsonType.
+    def visitJsonType(self, ctx:jsgParser.JsonTypeContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by jsgParser#valueType.
     def visitValueType(self, ctx:jsgParser.ValueTypeContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by jsgParser#typeAtom.
+    def visitTypeAtom(self, ctx:jsgParser.TypeAtomContext):
         return self.visitChildren(ctx)
 
 

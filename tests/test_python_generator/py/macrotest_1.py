@@ -11,7 +11,7 @@ _CONTEXT.TYPE_EXCEPTIONS.append("Shape")
 
 class Shape(jsg.JSGObject):
     _reference_types = []
-    _members = {'id': typing.Optional[typing.Union[jsg.Integer, jsg.String]]}
+    _members = {'id': typing.Optional[typing.Union[jsg.JSONInteger, jsg.String]]}
     _strict = True
 
     def __init__(self,

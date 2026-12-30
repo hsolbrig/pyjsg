@@ -7,11 +7,11 @@ _CONTEXT.TYPE_EXCEPTIONS.append("shapeExprLabel")
 _CONTEXT.TYPE_EXCEPTIONS.append("labeledShapeOr")
 
 
-class _Anon1(jsg.JSGString):
+class _Anon1(jsg.String):
     pattern = jsg.JSGPattern(r'ShapeOr')
 
 
-class SHAPEEXPR(jsg.JSGString):
+class SHAPEEXPR(jsg.JSGText):
     pattern = jsg.JSGPattern(r'[a-z]')
 
 

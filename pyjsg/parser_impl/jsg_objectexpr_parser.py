@@ -6,7 +6,7 @@ from pyjsg.parser_impl.jsg_lexerruleblock_parser import JSGLexerRuleBlock
 from pyjsg.parser_impl.jsg_pairdef_parser import JSGPairDef
 from pyjsg.parser_impl.jsg_valuetype_parser import JSGValueType
 from pyjsg.parser_impl.parser_utils import t, flatten
-from .parser_utils import as_token, flatten_unique, is_valid_python
+from .parser_utils import JSGUnsupported, as_token, flatten_unique, is_valid_python
 
 _class_template = """
 
@@ -21,7 +21,7 @@ class {name}(jsg.JSGObject):
 _map_template = """
 
 
-class {name}(jsg.JSGObjectMap):{name_filter}{value_type}
+class {name}(jsg.JSGObjectMap):{name_filter}{value_type}{cardinality}
 
     def __init__(self,
                  **_kwargs):
@@ -40,9 +40,9 @@ indent3 = indent2 + "    "
 
 
 class JSGObjectExpr(jsgParserVisitor, PythonGeneratorElement):
-    """ objectExpr: OBRACE membersDef? CBRACE | OBRACE ID MAPSTO valueType CBRACE """
+    """ objectExpr: OBRACE membersDef? CBRACE | OBRACE MAPSTO valueType ebnfSuffix? CBRACE, or a ruleDef """
     def __init__(self, context: JSGDocContext,
-                 ctx: jsgParser.ObjectExprContext | jsgParser.MembersDefContext | None = None,
+                 ctx: jsgParser.ObjectExprContext | jsgParser.RuleDefContext | None = None,
                  name: str | None = None):
         self._context = context
         self._name = name
@@ -80,6 +80,8 @@ class JSGObjectExpr(jsgParserVisitor, PythonGeneratorElement):
         else:
             typ = "jsg.AnyType"
         value_type = f"{indent1n}_value_type = {typ}"
+        cardinality = f"{indent1n}_min = {self._map_ebnf.min}{indent1n}_max = {self._map_ebnf.max}" \
+            if self._map_ebnf else ""
         return _map_template.format(**locals())
 
     def as_python(self, name: str) -> str:
@@ -92,9 +94,17 @@ class JSGObjectExpr(jsgParserVisitor, PythonGeneratorElement):
     def obj_as_python(self, name: str) -> str:
         reference_types = self._gen_reference_types()
         members = self._gen_members_list()
-        strict = self._strict
+        strict = self.is_strict()
         init_fctn = self._gen_init_fctn()
         return _class_template.format(**locals())
+
+    def is_strict(self, visited: tuple = ()) -> bool:
+        """ False if this, an alternative or a rule that this refers to allows any other properties """
+        if not self._strict:
+            return False
+        refs = self._choices + [m.reference for m in self._members if m.is_reference_type()]
+        elts = [self._context.reference(ref) for ref in refs if ref not in visited]
+        return all(elt.is_strict((*visited, *refs)) for elt in elts if isinstance(elt, JSGObjectExpr))
 
     def _gen_reference_types(self) -> str:
         from pyjsg.jsglib import AnyType
@@ -109,7 +119,7 @@ class JSGObjectExpr(jsgParserVisitor, PythonGeneratorElement):
         if self._map_valuetype:
             return ''
         else:
-            return indent0.join(f"'{mk}': {mt}" for mk, mt in self.members_entries())
+            return indent0.join(f"{mk!r}: {mt}" for mk, mt in self.members_entries())
 
     def _gen_init_fctn(self) -> str:
         pair_signatures = self.signatures()
@@ -220,20 +230,29 @@ class JSGObjectExpr(jsgParserVisitor, PythonGeneratorElement):
     #   Visitors
     # ***************
     def visitObjectExpr(self, ctx: jsgParser.ObjectExprContext):
-        """ objectExpr: OBRACE membersDef? CBRACE 
-                        OBRACE (LEXER_ID_REF | ANY)? MAPSTO valueType ebnfSuffix? CBRACE
+        """ objectExpr: OBRACE membersDef? CBRACE
+                        OBRACE MAPSTO valueType ebnfSuffix? CBRACE
         """
         if not self._name:
             self._name = self._context.anon_id()
-        if ctx.membersDef():
-            self.visitChildren(ctx)
-        elif ctx.MAPSTO():
-            if ctx.LEXER_ID_REF():
-                self._map_name_type = as_token(ctx)
-            # Any and absent mean the same thing
-            self._map_valuetype = JSGValueType(self._context, ctx.valueType())
-            if ctx.ebnfSuffix():
-                self._map_ebnf = JSGEbnf(self._context, ctx.ebnfSuffix())
+        if ctx.MAPSTO():
+            self._add_map(ctx)
+        elif ctx.membersDef():
+            members = ctx.membersDef()
+            only = members.member(0).pairDef().propertyDef() \
+                if len(members.member()) == 1 and not members.member(0).COMMA() and not members.BAR() else None
+            if only and only.MAPSTO():
+                self._add_map(only)
+            else:
+                self.visit(members)
+
+    def _add_map(self, ctx: jsgParser.ObjectExprContext | jsgParser.PropertyDefContext) -> None:
+        """ [name] MAPSTO valueType ebnfSuffix? """
+        if isinstance(ctx, jsgParser.PropertyDefContext) and not ctx.ANY():     # Any and absent mean the same thing
+            self._map_name_type = as_token(ctx)
+        self._map_valuetype = JSGValueType(self._context, ctx.valueType())
+        if ctx.ebnfSuffix():
+            self._map_ebnf = JSGEbnf(self._context, ctx.ebnfSuffix())
 
     def visitMembersDef(self, ctx: jsgParser.MembersDefContext):
         """ membersDef: COMMA | member+ (BAR altMemberDef)* (BAR lastComma)? ;
@@ -241,29 +260,47 @@ class JSGObjectExpr(jsgParserVisitor, PythonGeneratorElement):
             member: pairDef COMMA?
             lastComma: COMMA ;
         """
+        alternatives = [ctx.member()] + [alt.member() for alt in ctx.altMemberDef()]
+        self._add_alternatives(alternatives, ctx.COMMA() is not None, ctx.lastComma() is not None)
+
+    def visitRuleDef(self, ctx: jsgParser.RuleDefContext):
+        """ ruleDef: defName EQUALS ruleAlt (BAR ruleAlt)* SEMI ;
+            ruleAlt: COMMA | member+ | ruleValue | ;
+        """
         if not self._name:
             self._name = self._context.anon_id()
-        if ctx.COMMA():                             # lone comma - wild card
-            self._strict = False
-        if not ctx.BAR():                           # member+
-            self.visitChildren(ctx)
+        alts = ctx.ruleAlt()
+        self._add_alternatives([alt.member() for alt in alts], any(alt.COMMA() for alt in alts), False)
+
+    def _add_alternatives(self, alternatives: list[list[jsgParser.MemberContext]], is_open: bool,
+                          open_choice: bool) -> None:
+        if len(alternatives) == 1 and not open_choice:
+            for member in alternatives[0]:
+                self.visit(member)
         else:
-            entry = 1
-            self._add_choice(entry, ctx.member())       # add first brance (member+)
-            for alt in ctx.altMemberDef():
-                entry += 1
-                self._add_choice(entry, alt.member())
-            if ctx.lastComma():
-                entry += 1
-                self._add_choice(entry, [])
+            if open_choice:
+                alternatives = alternatives + [[]]
+            for entry, members in enumerate(alternatives, 1):
+                self._add_choice(entry, members)
+        if is_open or open_choice:
+            self._strict = False
 
     def visitMember(self, ctx: jsgParser.MemberContext):
         """ member: pairDef COMMA? """
-        self._strict = ctx.COMMA() is None
+        # Commas separate members, except that a last one allows any others
+        siblings = ctx.parentCtx.member()
+        if ctx.COMMA() and siblings[-1] is ctx:
+            self._strict = False
         self.visitChildren(ctx)
 
     def visitPairDef(self, ctx: jsgParser.PairDefContext):
-        self._members.append(JSGPairDef(self._context, ctx))
+        prop = ctx.propertyDef()
+        if prop and prop.ELLIPSIS():
+            self._strict = False
+        elif prop and (prop.MAPSTO() or prop.propertyGroup()):
+            raise JSGUnsupported(f"{ctx.getText()} among other properties")
+        else:
+            self._members.append(JSGPairDef(self._context, ctx))
 
     def _add_choice(self, branch: int, ctx: list[jsgParser.MemberContext]):
         choice_name = "{}_{}_".format(self._name, branch)
