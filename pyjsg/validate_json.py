@@ -65,7 +65,7 @@ class JSGPython:
                 raise ValueError(f"Unable to read {inp}")
             return req.text
         else:
-            with open(inp) as infile:
+            with open(inp, encoding='utf-8') as infile:
                 return infile.read()
 
     def conforms(self, json: str, name: str = "") -> ValidationResult:
@@ -122,7 +122,7 @@ def validate_json(argv) -> bool:
     all_pass = True
 
     if opts.outfile:
-        with open(opts.outfile, 'w') as outf:
+        with open(opts.outfile, 'w', encoding='utf-8') as outf:
             outf.write(validator.python)
 
     if opts.indir:

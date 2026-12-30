@@ -45,10 +45,10 @@ class optFacet(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 mininclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 minexclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxinclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxexclusive: typing.Optional[typing.Union[str, str, str]] = None,
+                 mininclusive: typing.Optional[str] = None,
+                 minexclusive: typing.Optional[str] = None,
+                 maxinclusive: typing.Optional[str] = None,
+                 maxexclusive: typing.Optional[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.mininclusive = mininclusive
@@ -67,10 +67,10 @@ class reqFacet(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 mininclusive: typing.Union[str, str, str] = None,
-                 minexclusive: typing.Union[str, str, str] = None,
-                 maxinclusive: typing.Union[str, str, str] = None,
-                 maxexclusive: typing.Union[str, str, str] = None,
+                 mininclusive: str = None,
+                 minexclusive: str = None,
+                 maxinclusive: str = None,
+                 maxexclusive: str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.mininclusive = mininclusive
@@ -89,10 +89,10 @@ class listFacet(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 mininclusive: list[typing.Union[str, str, str]] = None,
-                 minexclusive: list[typing.Union[str, str, str]] = None,
-                 maxinclusive: list[typing.Union[str, str, str]] = None,
-                 maxexclusive: list[typing.Union[str, str, str]] = None,
+                 mininclusive: list[str] = None,
+                 minexclusive: list[str] = None,
+                 maxinclusive: list[str] = None,
+                 maxexclusive: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.mininclusive = mininclusive
@@ -114,10 +114,10 @@ class optOpt(jsg.JSGObject):
 
     def __init__(self,
                  first: typing.Optional[str] = None,
-                 mininclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 minexclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxinclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxexclusive: typing.Optional[typing.Union[str, str, str]] = None,
+                 mininclusive: typing.Optional[str] = None,
+                 minexclusive: typing.Optional[str] = None,
+                 maxinclusive: typing.Optional[str] = None,
+                 maxexclusive: typing.Optional[str] = None,
                  last: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -142,10 +142,10 @@ class optReq(jsg.JSGObject):
 
     def __init__(self,
                  first: int = None,
-                 mininclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 minexclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxinclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxexclusive: typing.Optional[typing.Union[str, str, str]] = None,
+                 mininclusive: typing.Optional[str] = None,
+                 minexclusive: typing.Optional[str] = None,
+                 maxinclusive: typing.Optional[str] = None,
+                 maxexclusive: typing.Optional[str] = None,
                  last: str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -170,10 +170,10 @@ class optList(jsg.JSGObject):
 
     def __init__(self,
                  first: list[str] = None,
-                 mininclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 minexclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxinclusive: typing.Optional[typing.Union[str, str, str]] = None,
-                 maxexclusive: typing.Optional[typing.Union[str, str, str]] = None,
+                 mininclusive: typing.Optional[str] = None,
+                 minexclusive: typing.Optional[str] = None,
+                 maxinclusive: typing.Optional[str] = None,
+                 maxexclusive: typing.Optional[str] = None,
                  last: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -198,10 +198,10 @@ class reqOpt(jsg.JSGObject):
 
     def __init__(self,
                  first: typing.Optional[str] = None,
-                 mininclusive: typing.Union[str, str, str] = None,
-                 minexclusive: typing.Union[str, str, str] = None,
-                 maxinclusive: typing.Union[str, str, str] = None,
-                 maxexclusive: typing.Union[str, str, str] = None,
+                 mininclusive: str = None,
+                 minexclusive: str = None,
+                 maxinclusive: str = None,
+                 maxexclusive: str = None,
                  last: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -226,10 +226,10 @@ class reqReq(jsg.JSGObject):
 
     def __init__(self,
                  first: int = None,
-                 mininclusive: typing.Union[str, str, str] = None,
-                 minexclusive: typing.Union[str, str, str] = None,
-                 maxinclusive: typing.Union[str, str, str] = None,
-                 maxexclusive: typing.Union[str, str, str] = None,
+                 mininclusive: str = None,
+                 minexclusive: str = None,
+                 maxinclusive: str = None,
+                 maxexclusive: str = None,
                  last: str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -254,10 +254,10 @@ class reqList(jsg.JSGObject):
 
     def __init__(self,
                  first: list[str] = None,
-                 mininclusive: typing.Union[str, str, str] = None,
-                 minexclusive: typing.Union[str, str, str] = None,
-                 maxinclusive: typing.Union[str, str, str] = None,
-                 maxexclusive: typing.Union[str, str, str] = None,
+                 mininclusive: str = None,
+                 minexclusive: str = None,
+                 maxinclusive: str = None,
+                 maxexclusive: str = None,
                  last: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -282,10 +282,10 @@ class listOpt(jsg.JSGObject):
 
     def __init__(self,
                  first: typing.Optional[str] = None,
-                 mininclusive: list[typing.Union[str, str, str]] = None,
-                 minexclusive: list[typing.Union[str, str, str]] = None,
-                 maxinclusive: list[typing.Union[str, str, str]] = None,
-                 maxexclusive: list[typing.Union[str, str, str]] = None,
+                 mininclusive: list[str] = None,
+                 minexclusive: list[str] = None,
+                 maxinclusive: list[str] = None,
+                 maxexclusive: list[str] = None,
                  last: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -310,10 +310,10 @@ class listReq(jsg.JSGObject):
 
     def __init__(self,
                  first: int = None,
-                 mininclusive: list[typing.Union[str, str, str]] = None,
-                 minexclusive: list[typing.Union[str, str, str]] = None,
-                 maxinclusive: list[typing.Union[str, str, str]] = None,
-                 maxexclusive: list[typing.Union[str, str, str]] = None,
+                 mininclusive: list[str] = None,
+                 minexclusive: list[str] = None,
+                 maxinclusive: list[str] = None,
+                 maxexclusive: list[str] = None,
                  last: str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
@@ -338,10 +338,10 @@ class listList(jsg.JSGObject):
 
     def __init__(self,
                  first: list[str] = None,
-                 mininclusive: list[typing.Union[str, str, str]] = None,
-                 minexclusive: list[typing.Union[str, str, str]] = None,
-                 maxinclusive: list[typing.Union[str, str, str]] = None,
-                 maxexclusive: list[typing.Union[str, str, str]] = None,
+                 mininclusive: list[str] = None,
+                 minexclusive: list[str] = None,
+                 maxinclusive: list[str] = None,
+                 maxexclusive: list[str] = None,
                  last: list[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)

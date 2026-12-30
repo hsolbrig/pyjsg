@@ -61,10 +61,10 @@ class OneOf(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 expressions: list[typing.Union[EachOf, "OneOf", typing.Union[str, str]]] = None,
+                 id: typing.Optional[str] = None,
+                 expressions: list["OneOf" | EachOf | str] = None,
                  min: typing.Optional[str] = None,
-                 max: typing.Optional[typing.Union[str, str]] = None,
+                 max: typing.Optional[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id

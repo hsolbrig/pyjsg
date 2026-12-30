@@ -69,7 +69,7 @@ def load(fp: TextIO | str, load_module: types.ModuleType, **kwargs):
     :return: JSGObject representing the json string
     """
     if isinstance(fp, str):
-        with open(fp) as f:
+        with open(fp, encoding='utf-8') as f:
             return loads(f.read(), load_module, **kwargs)
     else:
         return loads(fp.read(), load_module, **kwargs)

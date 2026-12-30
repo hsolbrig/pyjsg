@@ -228,8 +228,8 @@ class LiteralStemRange(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 stem: typing.Union[str, Wildcard] = None,
-                 exclusions: list[typing.Union[str, LiteralStem]] = None,
+                 stem: Wildcard | str = None,
+                 exclusions: list[LiteralStem | str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.stem = stem
@@ -257,8 +257,8 @@ class LanguageStemRange(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 stem: typing.Union[str, Wildcard] = None,
-                 exclusions: list[typing.Union[str, LanguageStem]] = None,
+                 stem: Wildcard | str = None,
+                 exclusions: list[LanguageStem | str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.stem = stem
@@ -396,8 +396,8 @@ class IriStemRange(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 stem: typing.Union[str, Wildcard] = None,
-                 exclusions: list[typing.Union[str, IriStem]] = None,
+                 stem: Wildcard | str = None,
+                 exclusions: list[IriStem | str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.stem = stem
@@ -414,7 +414,7 @@ class ShapeExternal(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
+                 id: typing.Optional[str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id
@@ -432,7 +432,7 @@ class Annotation(jsg.JSGObject):
 
     def __init__(self,
                  predicate: str = None,
-                 object: typing.Union[str, ObjectLiteral] = None,
+                 object: ObjectLiteral | str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.predicate = predicate
@@ -460,11 +460,11 @@ class NodeConstraint(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
+                 id: typing.Optional[str] = None,
                  nodeKind: typing.Optional[str] = None,
                  datatype: typing.Optional[str] = None,
                  opts_: typing.Union[xsFacet_1_, xsFacet_2_] = None,
-                 values: typing.Optional[list[typing.Union[typing.Union[str, ObjectLiteral], IriStem, IriStemRange, LiteralStem, LiteralStemRange, Language, LanguageStem, LanguageStemRange]]] = None,
+                 values: typing.Optional[list[IriStem | IriStemRange | Language | LanguageStem | LanguageStemRange | LiteralStem | LiteralStemRange | ObjectLiteral | str]] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id
@@ -497,7 +497,7 @@ class NodeConstraint(jsg.JSGObject):
 
 class Schema(jsg.JSGObject):
     _reference_types = []
-    _members = {'@context': typing.Union[_Anon2, jsg.ArrayFactory('@context', _CONTEXT, typing.Union[_Anon1, InnerContext], 0, None)],
+    _members = {'@context': typing.Union[_Anon2, jsg.ArrayFactory('@context', _CONTEXT, InnerContext | _Anon1, 0, None)],
                 'imports': typing.Optional[jsg.ArrayFactory('imports', _CONTEXT, IRIREF, 1, None)],
                 'startActs': typing.Optional[jsg.ArrayFactory('startActs', _CONTEXT, SemAct, 1, None)],
                 'start': typing.Optional["shapeExpr"],
@@ -507,8 +507,8 @@ class Schema(jsg.JSGObject):
     def __init__(self,
                  imports: typing.Optional[list[str]] = None,
                  startActs: typing.Optional[list[SemAct]] = None,
-                 start: typing.Optional[typing.Union["ShapeDecl", "ShapeOr", "ShapeAnd", "ShapeNot", NodeConstraint, "Shape", typing.Union[str, str], ShapeExternal]] = None,
-                 shapes: typing.Optional[list[typing.Union["ShapeDecl", "ShapeOr", "ShapeAnd", "ShapeNot", NodeConstraint, "Shape", typing.Union[str, str], ShapeExternal]]] = None,
+                 start: typing.Optional["Shape" | "ShapeAnd" | "ShapeDecl" | "ShapeNot" | "ShapeOr" | NodeConstraint | ShapeExternal | str] = None,
+                 shapes: typing.Optional[list["Shape" | "ShapeAnd" | "ShapeDecl" | "ShapeNot" | "ShapeOr" | NodeConstraint | ShapeExternal | str]] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         setattr(self, '@context', _kwargs.get('@context', None))
@@ -528,10 +528,10 @@ class ShapeDecl(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
+                 id: typing.Optional[str] = None,
                  abstract: typing.Optional[bool] = None,
-                 restricts: typing.Optional[list[typing.Union[str, str]]] = None,
-                 shapeExpr: typing.Union["ShapeDecl", "ShapeOr", "ShapeAnd", "ShapeNot", NodeConstraint, "Shape", typing.Union[str, str], ShapeExternal] = None,
+                 restricts: typing.Optional[list[str]] = None,
+                 shapeExpr: "Shape" | "ShapeAnd" | "ShapeDecl" | "ShapeNot" | "ShapeOr" | NodeConstraint | ShapeExternal | str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id
@@ -548,8 +548,8 @@ class ShapeOr(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 shapeExprs: list[typing.Union[ShapeDecl, "ShapeOr", "ShapeAnd", "ShapeNot", NodeConstraint, "Shape", typing.Union[str, str], ShapeExternal]] = None,
+                 id: typing.Optional[str] = None,
+                 shapeExprs: list["Shape" | "ShapeAnd" | "ShapeNot" | "ShapeOr" | NodeConstraint | ShapeDecl | ShapeExternal | str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id
@@ -564,8 +564,8 @@ class ShapeAnd(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 shapeExprs: list[typing.Union[ShapeDecl, ShapeOr, "ShapeAnd", "ShapeNot", NodeConstraint, "Shape", typing.Union[str, str], ShapeExternal]] = None,
+                 id: typing.Optional[str] = None,
+                 shapeExprs: list["Shape" | "ShapeAnd" | "ShapeNot" | NodeConstraint | ShapeDecl | ShapeExternal | ShapeOr | str] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id
@@ -580,8 +580,8 @@ class ShapeNot(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 shapeExpr: typing.Union[ShapeDecl, ShapeOr, ShapeAnd, "ShapeNot", NodeConstraint, "Shape", typing.Union[str, str], ShapeExternal] = None,
+                 id: typing.Optional[str] = None,
+                 shapeExpr: "Shape" | "ShapeNot" | NodeConstraint | ShapeAnd | ShapeDecl | ShapeExternal | ShapeOr | str = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.id = id
@@ -601,11 +601,11 @@ class Shape(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 extends: typing.Optional[list[typing.Union[str, str]]] = None,
+                 id: typing.Optional[str] = None,
+                 extends: typing.Optional[list[str]] = None,
                  closed: typing.Optional[bool] = None,
                  extra: typing.Optional[list[str]] = None,
-                 expression: typing.Optional[typing.Union["EachOf", "OneOf", "TripleConstraint", typing.Union[str, str]]] = None,
+                 expression: typing.Optional["EachOf" | "OneOf" | "TripleConstraint" | str] = None,
                  semActs: typing.Optional[list[SemAct]] = None,
                  annotations: typing.Optional[list[Annotation]] = None,
                  **_kwargs: dict[str, object]):
@@ -634,8 +634,8 @@ class EachOf(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 expressions: list[typing.Union["EachOf", "OneOf", "TripleConstraint", typing.Union[str, str]]] = None,
+                 id: typing.Optional[str] = None,
+                 expressions: list["EachOf" | "OneOf" | "TripleConstraint" | str] = None,
                  min: typing.Optional[int] = None,
                  max: typing.Optional[int] = None,
                  semActs: typing.Optional[list[SemAct]] = None,
@@ -662,8 +662,8 @@ class OneOf(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
-                 expressions: list[typing.Union[EachOf, "OneOf", "TripleConstraint", typing.Union[str, str]]] = None,
+                 id: typing.Optional[str] = None,
+                 expressions: list["OneOf" | "TripleConstraint" | EachOf | str] = None,
                  min: typing.Optional[int] = None,
                  max: typing.Optional[int] = None,
                  semActs: typing.Optional[list[SemAct]] = None,
@@ -693,13 +693,13 @@ class TripleConstraint(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 id: typing.Optional[typing.Union[str, str]] = None,
+                 id: typing.Optional[str] = None,
                  inverse: typing.Optional[bool] = None,
                  predicate: str = None,
-                 valueExpr: typing.Optional[typing.Union[ShapeDecl, ShapeOr, ShapeAnd, ShapeNot, NodeConstraint, Shape, typing.Union[str, str], ShapeExternal]] = None,
+                 valueExpr: typing.Optional[NodeConstraint | Shape | ShapeAnd | ShapeDecl | ShapeExternal | ShapeNot | ShapeOr | str] = None,
                  min: typing.Optional[int] = None,
                  max: typing.Optional[int] = None,
-                 onShapeExpression: typing.Optional[typing.Union[ShapeDecl, ShapeOr, ShapeAnd, ShapeNot, NodeConstraint, Shape, typing.Union[str, str], ShapeExternal]] = None,
+                 onShapeExpression: typing.Optional[NodeConstraint | Shape | ShapeAnd | ShapeDecl | ShapeExternal | ShapeNot | ShapeOr | str] = None,
                  semActs: typing.Optional[list[SemAct]] = None,
                  annotations: typing.Optional[list[Annotation]] = None,
                  **_kwargs: dict[str, object]):
