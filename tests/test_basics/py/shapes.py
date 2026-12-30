@@ -62,7 +62,7 @@ class labeledShapeNot(jsg.JSGObject):
     def __init__(self,
                  type: str = None,
                  id: str = None,
-                 shapeExpr: "ShapeAnd" | "ShapeNot" | "ShapeOr" | NodeConstraint | Shape | ShapeExternal | str = None,
+                 shapeExpr: typing.Union["ShapeOr", "ShapeAnd", "ShapeNot", NodeConstraint, Shape, str, ShapeExternal] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.type = type
@@ -83,7 +83,7 @@ class ShapeOr(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 shapeExprs: list["ShapeAnd" | "ShapeNot" | "ShapeOr" | NodeConstraint | Shape | ShapeExternal | str] = None,
+                 shapeExprs: list[typing.Union["ShapeOr", "ShapeAnd", "ShapeNot", NodeConstraint, Shape, str, ShapeExternal]] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.shapeExprs = shapeExprs
@@ -96,7 +96,7 @@ class ShapeAnd(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 shapeExprs: list["ShapeAnd" | "ShapeNot" | NodeConstraint | Shape | ShapeExternal | ShapeOr | str] = None,
+                 shapeExprs: list[typing.Union[ShapeOr, "ShapeAnd", "ShapeNot", NodeConstraint, Shape, str, ShapeExternal]] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.shapeExprs = shapeExprs
@@ -109,7 +109,7 @@ class ShapeNot(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 shapeExpr: "ShapeNot" | NodeConstraint | Shape | ShapeAnd | ShapeExternal | ShapeOr | str = None,
+                 shapeExpr: typing.Union[ShapeOr, ShapeAnd, "ShapeNot", NodeConstraint, Shape, str, ShapeExternal] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.shapeExpr = shapeExpr

@@ -66,8 +66,8 @@ class StemRange(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 stem: Wildcard | str = None,
-                 exclusions: typing.Optional[list[ObjectLiteral | str | Stem]] = None,
+                 stem: typing.Union[str, Wildcard] = None,
+                 exclusions: typing.Optional[list[typing.Union[typing.Union[str, ObjectLiteral], Stem]]] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.stem = stem

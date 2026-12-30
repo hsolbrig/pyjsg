@@ -24,7 +24,7 @@ class doc(jsg.JSGObject):
     _strict = True
 
     def __init__(self,
-                 street: list[str] = None,
+                 street: list[typing.Union[str, str, str]] = None,
                  **_kwargs: dict[str, object]):
         super().__init__(_CONTEXT, **_kwargs)
         self.street = street
